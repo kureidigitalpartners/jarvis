@@ -105,6 +105,8 @@
   #reactor { width: min(100%, 70vh); aspect-ratio: 1; cursor: pointer; touch-action: manipulation; }
   .state { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap;
     font-family: "Orbitron"; font-size: 13px; letter-spacing: .55em; color: var(--accent); text-shadow: 0 0 10px rgba(var(--c), .8); }
+  .state .meter { width: 160px; height: 4px; margin: 8px auto 0; background: rgba(var(--c), .15); position: relative; overflow: hidden; }
+  .state .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width .08s; }
   .state small { display: block; font-family: var(--mono); letter-spacing: .15em; color: var(--dim); font-size: 12px; margin-top: 6px; }
 
   /* Log */
@@ -316,6 +318,22 @@ const $ = (id) => document.getElementById(id);
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isApple = isIOS || /Mac/.test(navigator.platform);
 const touch = matchMedia("(pointer: coarse)").matches;
+
+/* ===== iOS-Audio-Fixes =====
+   1) Safari liefert Stille, wenn ein AudioContext mit 16 kHz (statt Hardware-Rate) das Mikro abgreift.
+      → dem SDK „sampleRate nicht unterstützt“ melden, dann nutzt es die native Rate + eigenen Resampler.
+   2) Pausierte AudioContexts beim nächsten Antippen wieder anwerfen. */
+const audioCtxs = new Set();
+if (isIOS && navigator.mediaDevices?.getSupportedConstraints) {
+  const md = navigator.mediaDevices, orig = md.getSupportedConstraints.bind(md);
+  md.getSupportedConstraints = () => ({ ...orig(), sampleRate: false });
+}
+if (window.AudioContext) {
+  const NativeAC = window.AudioContext;
+  window.AudioContext = class extends NativeAC { constructor(...a) { super(...a); audioCtxs.add(this); } };
+}
+const wakeAudio = () => audioCtxs.forEach((c) => { if (c.state === "suspended") c.resume().catch(() => {}); });
+["pointerdown", "touchend", "click"].forEach((ev) => document.addEventListener(ev, wakeAudio, true));
 
 /* Zustand (oben, damit alle Funktionen ihn sehen) */
 let conv = null, status = "idle", muted = false, textMode = false;
@@ -634,7 +652,7 @@ function setStatus(s) {
   const live = s === "listening" || s === "speaking";
   if (live && textMode) { a = "TEXTMODUS"; b = "Kein Mikrofon – unten tippen"; }
   if (live && muted && s === "listening") b = "Mikrofon stumm";
-  $("state").innerHTML = `${a}<small>${b}</small>`;
+  $("state").innerHTML = `${a}<small>${b}</small>${live && !textMode ? '<div class="meter"><i id="meter"></i></div>' : ""}`;
   $("linkdot").className = "dot " + (live ? "on" : s === "connecting" ? "warn" : "");
   $("linktxt").textContent = live ? "UPLINK" : s === "connecting" ? "SYNC" : "STANDBY";
   $("toggle").textContent = s === "idle" ? "AKTIVIEREN" : "BEENDEN";
@@ -669,6 +687,7 @@ async function start({ allowText = false } = {}) {
       clientTools,
       onConnect: () => {
         sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
+        setTimeout(() => { wakeAudio(); if ([...audioCtxs].some((c) => c.state === "suspended")) log("sys", "AUDIO PAUSIERT – einmal irgendwo auf den Bildschirm tippen."); }, 1200);
         const notes = mem.all();
         const ctx = [`Gerät: ${$("dev").textContent}.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
         setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
@@ -747,6 +766,7 @@ function frame(now) {
       const iv = conv.getInputVolume(), ov = conv.getOutputVolume();
       if (status === "speaking") { target = ov; freq = conv.getOutputByteFrequencyData() || freq; }
       else { target = iv; freq = conv.getInputByteFrequencyData() || freq; }
+      const m = $("meter"); if (m) m.style.width = `${Math.min(100, iv * 250)}%`;
       $("micv").textContent = muted ? "STUMM" : `${Math.round(iv * 100)}%`; $("micbar").style.width = `${Math.min(100, iv * 160)}%`;
       $("outv").textContent = `${Math.round(ov * 100)}%`; $("outbar").style.width = `${Math.min(100, ov * 160)}%`;
     } catch {}
