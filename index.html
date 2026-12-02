@@ -393,7 +393,7 @@ const BOOT = [
 let bootDone = false;
 async function runBoot() {
   const el = $("bootlog");
-  const fast = sessionStorage.getItem("jarvis-booted");
+  const fast = sessionStorage.getItem("jarvis-booted") || new URLSearchParams(location.search).has("go");
   for (const [txt, ok] of BOOT) {
     const line = document.createElement("div");
     el.appendChild(line);
@@ -645,13 +645,18 @@ async function start({ allowText = false } = {}) {
   if (conv || status === "connecting") return;
   powerUp();
   setStatus("connecting"); boot = 0; textMode = false;
-  try {
-    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-    s.getTracks().forEach((t) => t.stop());
-  } catch {
+  // Mikro direkt im Tipp-Moment anfragen (iOS braucht die Nutzergeste)
+  let micOk = true;
+  if (!navigator.mediaDevices?.getUserMedia) micOk = false;
+  else {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      s.getTracks().forEach((t) => t.stop());
+    } catch (err) { micOk = false; console.warn(err); }
+  }
+  if (!micOk) {
     if (!allowText) {
-      log("sys", "KEIN MIKROFONZUGRIFF. In den Browser-Einstellungen erlauben – oder unten tippen.");
-      if (window.top !== window || /Electron|Claude/.test(navigator.userAgent)) log("sys", "Tipp: In Safari/Chrome öffnen, eingebettete Vorschauen blockieren das Mikro.");
+      log("sys", "KEIN MIKROFONZUGRIFF. iPhone: Einstellungen › Safari › Mikrofon › Erlauben. Oder unten tippen.");
       setStatus("idle"); return;
     }
     textMode = true; log("sys", "KEIN MIKROFON – TEXTMODUS");
@@ -659,7 +664,8 @@ async function start({ allowText = false } = {}) {
   try {
     conv = await Conversation.startSession({
       agentId: AGENT_ID,
-      ...(textMode ? { textOnly: true } : { connectionType: "webrtc" }),
+      // WebSocket statt WebRTC: nur so greift die Domain-Freigabe des Agenten
+      ...(textMode ? { textOnly: true } : { connectionType: "websocket" }),
       clientTools,
       onConnect: () => {
         sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
@@ -667,10 +673,15 @@ async function start({ allowText = false } = {}) {
         const ctx = [`Gerät: ${$("dev").textContent}.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
         setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
       },
-      onDisconnect: () => { conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "UPLINK GETRENNT"); },
+      onDisconnect: (d) => { if (d?.reason === "error" || d?.message) log("sys", `GRUND: ${d.message || d.reason}${d.closeReason ? " · " + d.closeReason : ""}`); conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "UPLINK GETRENNT"); },
       onError: (e) => { console.error(e); log("sys", "FEHLER: " + (e?.message || e)); },
       onModeChange: ({ mode }) => setStatus(mode === "speaking" ? "speaking" : "listening"),
-      onMessage: (m) => { const r = m.role || m.source; if (m.message && !m.message.startsWith("[Systemmeldung")) log(r === "user" ? "user" : "ai", m.message); },
+      onMessage: (m) => {
+        const r = m.role || m.source;
+        const txt = (m.message || "").replace(/\[[a-z _-]{1,24}\]\s*/gi, "").trim();
+        if (!txt || /^[.…\s]+$/.test(txt) || txt.startsWith("Systemmeldung")) return;
+        log(r === "user" ? "user" : "ai", txt);
+      },
     });
   } catch (e) {
     console.error(e); log("sys", "START FEHLGESCHLAGEN: " + (e?.message || e)); conv = null; setStatus("idle");
