@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>J.A.R.V.I.S.</title>
-<meta name="theme-color" content="#02060c">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,229 +14,267 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
-    --c: 0, 212, 255;          /* Akzentfarbe als RGB */
+    --c: 0, 212, 255;      /* Primärfarbe RGB */
+    --c2: 120, 240, 255;   /* Sekundärfarbe RGB */
     --accent: rgb(var(--c));
+    --accent2: rgb(var(--c2));
     --dim: rgba(var(--c), .55);
-    --faint: rgba(var(--c), .14);
-    --bg: #02060c;
-    --text: #d8f6ff;
-    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --faint: rgba(var(--c), .16);
+    --bg: #000;
+    --text: #dff7ff;
+    --mono: "Share Tech Mono", ui-monospace, monospace;
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-  body {
-    font-family: "Rajdhani", system-ui, sans-serif;
-    background:
-      radial-gradient(ellipse at 50% 45%, rgba(var(--c), .10), transparent 60%),
-      radial-gradient(ellipse at 50% 120%, rgba(var(--c), .08), transparent 50%),
-      var(--bg);
-    transition: background .8s;
-  }
-  /* Raster + Scanlines */
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none;
-    background-image:
-      linear-gradient(rgba(var(--c), .05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(var(--c), .05) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-  }
-  body::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
-    mix-blend-mode: multiply; opacity: .5;
-  }
+  body { font-family: "Rajdhani", system-ui, sans-serif; }
+  button { font: inherit; }
+
+  /* Hintergrund-Ebenen */
+  #rain { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .22; pointer-events: none; }
+  .vignette { position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, rgba(var(--c), .10), transparent 55%), radial-gradient(ellipse at center, transparent 40%, #000 95%); }
+  .grid { position: fixed; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(var(--c), .045) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--c), .045) 1px, transparent 1px);
+    background-size: 40px 40px; mask-image: radial-gradient(ellipse at center, #000 25%, transparent 70%); }
+  .scan { position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+  .sweep { position: fixed; left: 0; right: 0; height: 120px; pointer-events: none; z-index: 59;
+    background: linear-gradient(180deg, transparent, rgba(var(--c), .05), transparent); animation: sweep 7s linear infinite; }
+  @keyframes sweep { from { top: -120px; } to { top: 100%; } }
 
   #app {
-    position: relative; height: 100%;
-    display: grid;
-    grid-template-columns: minmax(230px, 300px) 1fr minmax(230px, 300px);
-    grid-template-rows: auto 1fr auto;
-    gap: 14px;
-    padding: calc(16px + var(--safe-t)) 20px calc(16px + var(--safe-b));
+    position: relative; z-index: 1; height: 100%;
+    display: grid; grid-template-columns: minmax(240px, 310px) 1fr minmax(260px, 340px);
+    grid-template-rows: auto 1fr auto; gap: 14px;
+    padding: calc(14px + var(--safe-t)) 18px calc(14px + var(--safe-b));
+    opacity: 0; transition: opacity .8s;
   }
+  body.ready #app { opacity: 1; }
 
-  /* Kopfzeile */
-  header {
-    grid-column: 1 / -1;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    font-family: "Orbitron", sans-serif; letter-spacing: .3em; font-size: 12px; color: var(--dim);
-  }
-  .brand { display: flex; align-items: center; gap: 12px; color: var(--accent); }
-  .brand b { font-weight: 900; font-size: 18px; letter-spacing: .45em; text-shadow: 0 0 14px rgba(var(--c), .8); }
-  .brand small { font-family: "Rajdhani"; letter-spacing: .2em; font-size: 11px; color: var(--dim); }
-  .hdr-right { display: flex; gap: 18px; align-items: center; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 12px; border: 1px solid var(--faint); border-radius: 2px;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--text);
-  }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #415a66; box-shadow: 0 0 0 transparent; transition: .3s; }
-  .dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  /* Kopf */
+  header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { font-family: "Orbitron"; font-weight: 900; font-size: 20px; letter-spacing: .5em; color: var(--accent);
+    text-shadow: 0 0 12px rgba(var(--c), .8); position: relative; }
+  .logo::before, .logo::after { content: attr(data-t); position: absolute; inset: 0; opacity: .7; }
+  .logo::before { color: var(--accent2); animation: g1 3.5s infinite steps(1); clip-path: inset(0 0 60% 0); }
+  .logo::after  { color: #ff2a6d; animation: g2 4.2s infinite steps(1); clip-path: inset(55% 0 0 0); }
+  @keyframes g1 { 0%, 92%, 100% { transform: none; } 93% { transform: translate(-3px, 1px); } 95% { transform: translate(2px, -1px); } }
+  @keyframes g2 { 0%, 88%, 100% { transform: none; } 89% { transform: translate(3px, 0); } 91% { transform: translate(-2px, 1px); } }
+  .sub { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .15em; margin-top: 3px; }
+  .hdr-r { display: flex; gap: 10px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid var(--faint);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--text); background: rgba(0,0,0,.4); }
+  .pill.btnish { cursor: pointer; color: var(--accent); }
+  .pill.btnish:hover { border-color: var(--dim); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #3a4a52; transition: .3s; }
+  .dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: blink 1.6s infinite; }
   .dot.warn { background: #ffb020; box-shadow: 0 0 10px #ffb020; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .mini-clock { display: none; font-family: "Orbitron"; color: var(--accent); font-size: 14px; letter-spacing: .1em; }
 
   /* Panels */
-  .panel {
-    position: relative;
-    border: 1px solid var(--faint);
-    background: linear-gradient(180deg, rgba(var(--c), .05), rgba(var(--c), .015));
-    backdrop-filter: blur(6px);
-    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-    padding: 14px 16px;
-  }
-  .panel::before { /* Eck-Akzente */
-    content: ""; position: absolute; left: 0; top: 0; width: 28px; height: 2px; background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
-  }
-  .panel h3 {
-    font-family: "Orbitron"; font-weight: 500; font-size: 10px; letter-spacing: .3em;
-    color: var(--dim); margin-bottom: 10px; display: flex; justify-content: space-between;
-  }
-  .side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .panel { position: relative; background: linear-gradient(180deg, rgba(var(--c), .07), rgba(0,0,0,.55));
+    border: 1px solid var(--faint); padding: 12px 14px; backdrop-filter: blur(4px);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+  .panel::before { content: ""; position: absolute; left: 0; top: 0; width: 26px; height: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .panel::after { content: ""; position: absolute; right: 0; bottom: 0; width: 26px; height: 2px; background: var(--accent2); opacity: .6; }
+  .panel h3 { font-family: "Orbitron"; font-weight: 500; font-size: 9.5px; letter-spacing: .3em; color: var(--dim);
+    margin-bottom: 9px; display: flex; justify-content: space-between; gap: 8px; }
+  .panel h3 .tag { font-family: var(--mono); letter-spacing: .1em; color: var(--accent); }
+  .side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 
-  .clock { font-family: "Orbitron"; font-weight: 700; font-size: 44px; color: var(--accent); text-shadow: 0 0 18px rgba(var(--c), .6); line-height: 1; }
+  .clock { font-family: "Orbitron"; font-weight: 700; font-size: 46px; color: var(--accent); text-shadow: 0 0 18px rgba(var(--c), .6); line-height: 1; }
   .clock span { font-size: 18px; color: var(--dim); }
-  .date { margin-top: 6px; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--text); opacity: .8; }
+  .date { margin-top: 6px; font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .kw { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 4px; }
 
-  .stats { display: grid; gap: 9px; font-family: var(--mono); font-size: 11.5px; }
-  .stat { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
-  .stat .k { color: var(--dim); letter-spacing: .1em; }
-  .stat .v { color: var(--text); }
+  .stats { display: grid; gap: 7px; font-family: var(--mono); font-size: 12px; }
+  .stat { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
+  .stat .k { color: var(--dim); }
   .bar { grid-column: 1 / -1; height: 3px; background: rgba(var(--c), .1); position: relative; overflow: hidden; }
-  .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); box-shadow: 0 0 6px var(--accent); transition: width .2s; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); box-shadow: 0 0 6px var(--accent); transition: width .15s; }
+  #scope { width: 100%; height: 70px; display: block; }
 
-  .hint { font-size: 14px; line-height: 1.45; color: var(--text); opacity: .75; }
-  .hint em { color: var(--accent); font-style: normal; }
-  .hint li { list-style: none; padding-left: 14px; position: relative; margin: 4px 0; }
-  .hint li::before { content: "›"; position: absolute; left: 0; color: var(--accent); }
+  /* Reaktor */
+  .core { position: relative; display: grid; place-items: center; min-height: 0; }
+  #reactor { width: min(100%, 70vh); aspect-ratio: 1; cursor: pointer; touch-action: manipulation; }
+  .state { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap;
+    font-family: "Orbitron"; font-size: 13px; letter-spacing: .55em; color: var(--accent); text-shadow: 0 0 10px rgba(var(--c), .8); }
+  .state small { display: block; font-family: var(--mono); letter-spacing: .15em; color: var(--dim); font-size: 12px; margin-top: 6px; }
 
-  /* Mitte: Reaktor */
-  .core-wrap { position: relative; display: grid; place-items: center; min-height: 0; }
-  #reactor { width: min(100%, 68vh); aspect-ratio: 1; cursor: pointer; touch-action: manipulation; }
-  .state {
-    position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%);
-    font-family: "Orbitron"; font-size: 12px; letter-spacing: .5em; color: var(--accent);
-    text-shadow: 0 0 10px rgba(var(--c), .7); white-space: nowrap; text-align: center;
-  }
-  .state small { display: block; font-family: "Rajdhani"; letter-spacing: .2em; color: var(--dim); font-size: 12px; margin-top: 6px; }
-
-  /* Transkript */
-  #log { flex: 1; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
-  .msg { font-size: 15px; line-height: 1.4; animation: in .35s ease-out; }
-  .msg .who { font-family: "Orbitron"; font-size: 9px; letter-spacing: .3em; color: var(--dim); display: block; margin-bottom: 2px; }
+  /* Log */
+  .log-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #log { flex: 1; min-height: 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; font-size: 15px; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+  .msg { line-height: 1.38; animation: in .3s ease-out; }
+  .msg .who { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-right: 6px; }
   .msg.ai .txt { color: var(--text); }
   .msg.user .txt { color: var(--accent); }
-  .msg.sys .txt { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
-  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
-  .log-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .msg.sys { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  @keyframes in { from { opacity: 0; transform: translateX(8px); } }
+  .caret::after { content: "▌"; color: var(--accent); animation: blink .8s infinite; }
 
-  /* Info-Karten von show_on_screen */
-  #cards { display: flex; flex-direction: column; gap: 12px; }
-  .card { animation: in .4s ease-out; }
-  .card pre { white-space: pre-wrap; font-family: "Rajdhani"; font-size: 15px; line-height: 1.45; color: var(--text); max-height: 40vh; overflow: auto; }
-  .card a { color: var(--accent); }
-  .card .x { background: none; border: 0; color: var(--dim); cursor: pointer; font: inherit; }
+  /* Datenstrom */
+  #hex { font-family: var(--mono); font-size: 11px; line-height: 1.35; color: var(--dim); height: 92px; overflow: hidden; white-space: pre; opacity: .75; }
 
-  /* Fußzeile: Steuerung */
-  footer { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; justify-content: center; }
-  .btn {
-    font-family: "Orbitron"; font-weight: 700; font-size: 12px; letter-spacing: .3em;
-    color: var(--bg); background: var(--accent); border: 0; padding: 14px 26px; cursor: pointer;
-    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-    box-shadow: 0 0 24px rgba(var(--c), .45); transition: transform .15s, filter .2s;
-  }
+  /* Karten */
+  #cards { display: flex; flex-direction: column; gap: 10px; }
+  .card { animation: in .35s ease-out; border-color: var(--dim); }
+  .card pre { white-space: pre-wrap; font-family: "Rajdhani"; font-size: 15.5px; line-height: 1.42; color: var(--text); max-height: 36vh; overflow: auto; }
+  .card .x { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 13px; }
+  .card .act { display: inline-block; margin-top: 10px; padding: 10px 16px; background: var(--accent); color: #000; text-decoration: none;
+    font-family: "Orbitron"; font-weight: 700; font-size: 11px; letter-spacing: .2em; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  .timer { font-family: "Orbitron"; font-size: 28px; color: var(--accent); }
+  .timer.done { color: #ff3b30; animation: blink .5s infinite; }
+
+  /* Fuß */
+  footer { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: nowrap; }
+  .btn { font-family: "Orbitron"; font-weight: 700; font-size: 12px; letter-spacing: .3em; color: #000; background: var(--accent); border: 0;
+    padding: 14px 26px; cursor: pointer; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    box-shadow: 0 0 24px rgba(var(--c), .45); transition: transform .15s, filter .2s; white-space: nowrap; }
   .btn:hover { filter: brightness(1.15); }
   .btn:active { transform: scale(.97); }
   .btn.ghost { background: transparent; color: var(--accent); outline: 1px solid var(--dim); box-shadow: none; }
-  .btn.ghost.active { background: rgba(255, 70, 70, .15); color: #ff6b6b; outline-color: #ff6b6b; }
-  form.say { display: flex; flex: 0 1 420px; }
-  form.say input {
-    flex: 1; min-width: 0; background: rgba(var(--c), .05); border: 1px solid var(--faint); border-right: 0;
-    color: var(--text); font: 500 15px "Rajdhani"; padding: 12px 14px; outline: none;
-  }
+  .btn.ghost.active { color: #ff4d4d; outline-color: #ff4d4d; }
+  form.say { display: flex; flex: 0 1 440px; }
+  form.say input { flex: 1; min-width: 0; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
+    font: 15px var(--mono); padding: 12px 14px; outline: none; }
   form.say input:focus { border-color: var(--dim); }
   form.say input::placeholder { color: var(--dim); }
-  form.say button { border: 1px solid var(--faint); background: rgba(var(--c), .1); color: var(--accent); padding: 0 14px; cursor: pointer; font: 700 12px "Orbitron"; }
+  form.say button { border: 1px solid var(--faint); background: rgba(var(--c), .12); color: var(--accent); padding: 0 14px; cursor: pointer; font: 700 11px "Orbitron"; letter-spacing: .15em; }
+  .modes { display: flex; gap: 6px; }
+  .modes button { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; padding: 6px 8px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(0,0,0,.5); cursor: pointer; color: var(--c-sw); }
+  .modes button.on { border-color: currentColor; box-shadow: 0 0 8px currentColor inset; }
 
-  .swatches { display: flex; gap: 8px; }
-  .swatches button { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); cursor: pointer; }
+  /* Boot */
+  #boot { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-family: var(--mono); color: var(--accent); cursor: pointer; transition: opacity .6s; padding: 24px; }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  #bootlog { width: min(620px, 100%); font-size: clamp(12px, 1.6vw, 16px); line-height: 1.6; white-space: pre-wrap; min-height: 230px; text-shadow: 0 0 6px rgba(var(--c), .6); }
+  #bootlog .ok { color: #7dff9a; }
+  #bootgo { margin-top: 26px; font-family: "Orbitron"; letter-spacing: .4em; font-size: 14px; opacity: 0; transition: opacity .4s; text-align: center; }
+  #bootgo.show { opacity: 1; animation: blink 1.4s infinite; }
+  #bootskip { margin-top: 14px; font-size: 12px; color: var(--dim); background: none; border: 0; cursor: pointer; opacity: 0; transition: opacity .4s; }
+  #bootskip.show { opacity: 1; }
+
+  /* Modal */
+  .modal { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.85); display: none; place-items: center; padding: 20px; }
+  .modal.open { display: grid; }
+  .modal .panel { width: min(520px, 100%); max-height: 90vh; overflow: auto; }
+  .modal h2 { font-family: "Orbitron"; font-size: 15px; letter-spacing: .3em; color: var(--accent); margin-bottom: 12px; }
+  .modal .qr { display: grid; place-items: center; margin: 10px 0 14px; }
+  .modal .qr img { width: 200px; height: 200px; image-rendering: pixelated; border: 8px solid #fff; }
+  .modal ol { padding-left: 20px; font-size: 15px; line-height: 1.5; }
+  .modal li { margin: 4px 0; }
+  .modal b { color: var(--accent); font-weight: 600; }
+  .modal .url { font-family: var(--mono); font-size: 13px; color: var(--accent); word-break: break-all; text-align: center; }
 
   /* Mobil */
-  @media (max-width: 900px) {
-    #app { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding-left: 14px; padding-right: 14px; }
-    .side.left { display: none; }
-    .core-wrap { grid-row: 2; display: flex; flex-direction: column; align-items: center; }
-    #reactor { width: min(78vw, 38vh); }
-    .state { position: static; transform: none; margin-top: 4px; }
-    .side.right { grid-row: 3; min-height: 0; }
-    .right .hint-panel { display: none; }
-    header .hdr-right .pill.opt { display: none; }
-    .brand small { display: none; }
+  @media (max-width: 960px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding-left: 12px; padding-right: 12px; }
+    .side.left, .hexp, .hint-panel { display: none; }
+    .core { grid-row: 2; display: flex; flex-direction: column; align-items: center; }
+    #reactor { width: min(80vw, 36vh); }
+    .state { position: static; transform: none; margin-top: 2px; }
+    .side.right { grid-row: 3; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+    .side.right .log-panel { flex: 0 0 auto; }
+    #log { min-height: 0; max-height: none; overflow: visible; }
+    .card pre { max-height: 24vh; }
+    #qrbtn { display: none; }
+    .sub, .pill.opt { display: none; }
+    .mini-clock { display: inline; }
+    .logo { font-size: 17px; letter-spacing: .4em; }
     footer { flex-wrap: wrap; }
-    form.say { flex: 1 1 100%; order: 2; }
-    .clock-mini { display: inline; }
+    form.say { flex: 1 1 100%; order: 3; }
+    .modes { order: 4; width: 100%; justify-content: center; }
   }
-  .clock-mini { display: none; }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
 <body>
+<canvas id="rain"></canvas>
+<div class="vignette"></div>
+<div class="grid"></div>
+<div class="sweep"></div>
+<div class="scan"></div>
+
+<!-- Boot-Sequenz -->
+<div id="boot">
+  <div id="bootlog"></div>
+  <div id="bootgo">[ ANTIPPEN ZUM AKTIVIEREN ]</div>
+  <button id="bootskip">nur ansehen ›</button>
+</div>
+
 <div id="app">
   <header>
-    <div class="brand"><b>J.A.R.V.I.S.</b><small>JUST A RATHER VERY INTELLIGENT SYSTEM</small></div>
-    <div class="hdr-right">
-      <span class="pill opt" id="net"><span class="dot on"></span>ONLINE</span>
+    <div>
+      <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
+      <div class="sub">NEURAL INTERFACE // MK-II // BUILD <span id="build"></span></div>
+    </div>
+    <div class="hdr-r">
+      <span class="mini-clock" id="mclock">--:--</span>
+      <span class="pill opt" id="net"><span class="dot on"></span>NETZ</span>
+      <span class="pill btnish" id="qrbtn" title="Auf dem Handy öffnen">⧉ HANDY</span>
       <span class="pill"><span class="dot" id="linkdot"></span><span id="linktxt">STANDBY</span></span>
     </div>
   </header>
 
   <aside class="side left">
     <div class="panel">
-      <h3><span>LOKALZEIT</span><span>CET</span></h3>
+      <h3><span>CHRONOMETER</span><span class="tag">CET</span></h3>
       <div class="clock" id="clock">--:--<span>:--</span></div>
       <div class="date" id="date">—</div>
+      <div class="kw" id="kw"></div>
     </div>
     <div class="panel">
-      <h3><span>SYSTEM</span><span id="sess">00:00</span></h3>
+      <h3><span>AUDIO-SPEKTRUM</span><span class="tag" id="scopetag">IDLE</span></h3>
+      <canvas id="scope"></canvas>
+    </div>
+    <div class="panel">
+      <h3><span>DIAGNOSE</span><span class="tag" id="sess">T+00:00</span></h3>
       <div class="stats">
-        <div class="stat"><span class="k">MIKROFON</span><span class="v" id="micv">—</span><div class="bar"><i id="micbar"></i></div></div>
-        <div class="stat"><span class="k">AUDIO-AUSGANG</span><span class="v" id="outv">—</span><div class="bar"><i id="outbar"></i></div></div>
-        <div class="stat"><span class="k">AKKU</span><span class="v" id="bat">—</span><div class="bar"><i id="batbar"></i></div></div>
-        <div class="stat"><span class="k">GERÄT</span><span class="v" id="dev">—</span></div>
-        <div class="stat"><span class="k">STIMME</span><span class="v">ELEVENLABS</span></div>
-        <div class="stat"><span class="k">KERN</span><span class="v">CLAUDE</span></div>
+        <div class="stat"><span class="k">MIC.IN</span><span id="micv">—</span><div class="bar"><i id="micbar"></i></div></div>
+        <div class="stat"><span class="k">VOX.OUT</span><span id="outv">—</span><div class="bar"><i id="outbar"></i></div></div>
+        <div class="stat"><span class="k">PWR</span><span id="bat">—</span><div class="bar"><i id="batbar"></i></div></div>
+        <div class="stat"><span class="k">HOST</span><span id="dev">—</span></div>
+        <div class="stat"><span class="k">CPU.CORES</span><span id="cores">—</span></div>
+        <div class="stat"><span class="k">LINK</span><span id="conn">—</span></div>
+        <div class="stat"><span class="k">VOICE</span><span>ELEVENLABS</span></div>
+        <div class="stat"><span class="k">CORE.AI</span><span>CLAUDE</span></div>
+        <div class="stat"><span class="k">MEMORY</span><span id="memcount">0 EINTRÄGE</span></div>
       </div>
-    </div>
-    <div class="panel">
-      <h3><span>FARBPROFIL</span></h3>
-      <div class="swatches" id="swatches"></div>
     </div>
   </aside>
 
-  <main class="core-wrap">
+  <main class="core">
     <canvas id="reactor" aria-label="JARVIS aktivieren"></canvas>
-    <div class="state" id="state">BEREIT<small>Reaktor antippen oder Leertaste</small></div>
+    <div class="state" id="state">BEREIT<small>Reaktor antippen</small></div>
   </main>
 
   <aside class="side right">
     <div id="cards"></div>
     <div class="panel log-panel">
-      <h3><span>KOMMUNIKATION</span><span id="count">0</span></h3>
+      <h3><span>KOMM-KANAL</span><span class="tag" id="count">0 MSG</span></h3>
       <div id="log"></div>
     </div>
+    <div class="panel hexp">
+      <h3><span>DATENSTROM</span><span class="tag">0x7F3A</span></h3>
+      <div id="hex"></div>
+    </div>
     <div class="panel hint-panel">
-      <h3><span>BEFEHLE</span></h3>
-      <ul class="hint">
-        <li>„Öffne YouTube und such nach …“</li>
-        <li>„Schreib mir eine Einkaufsliste auf den Schirm“</li>
-        <li>„Alarmstufe Rot“</li>
-        <li>„Danke Jarvis, das war's“</li>
-      </ul>
+      <h3><span>BEFEHLE</span><span class="tag">?</span></h3>
+      <div style="font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--text);opacity:.8">
+        › „Schreib Lisa per WhatsApp, dass ich später komme“<br>
+        › „Wie wird das Wetter morgen?“<br>
+        › „Timer zwölf Minuten Pizza“<br>
+        › „Merk dir: Mamas Nummer ist …“<br>
+        › „Matrix-Modus“ / „Alarmstufe Rot“
+      </div>
     </div>
   </aside>
 
@@ -244,338 +282,574 @@
     <button class="btn" id="toggle">AKTIVIEREN</button>
     <button class="btn ghost" id="mute" hidden>MIKRO AUS</button>
     <form class="say" id="say" autocomplete="off">
-      <input id="sayIn" placeholder="Oder hier tippen …" enterkeyhint="send">
+      <input id="sayIn" placeholder="> befehl eingeben_" enterkeyhint="send">
       <button>SENDEN</button>
     </form>
+    <div class="modes" id="modes"></div>
   </footer>
+</div>
+
+<!-- Handy-Modal -->
+<div class="modal" id="qrmodal">
+  <div class="panel">
+    <h3><span>GERÄTE-KOPPLUNG</span><button class="x" id="qrclose" style="background:none;border:0;color:var(--dim);cursor:pointer">✕</button></h3>
+    <h2>AUF DEM HANDY</h2>
+    <div class="qr"><img id="qrimg" alt="QR-Code"></div>
+    <div class="url" id="qrurl"></div>
+    <ol style="margin-top:14px">
+      <li>QR-Code mit der <b>iPhone-Kamera</b> scannen → in <b>Safari</b> öffnen.</li>
+      <li><b>Teilen</b>-Symbol (□↑) → <b>„Zum Home-Bildschirm“</b> → Hinzufügen.</li>
+      <li>JARVIS-Icon antippen → startet im Vollbild wie eine App. Mikro einmal erlauben.</li>
+      <li>Profi-Tipp: In der <b>Kurzbefehle</b>-App einen Kurzbefehl „Jarvis“ mit Aktion <b>„URL öffnen“</b> (diese Adresse) anlegen → dann reicht <b>„Hey Siri, Jarvis“</b> oder die <b>Action-Taste</b>.</li>
+      <li>Android: In Chrome öffnen → ⋮ → <b>„App installieren“</b>.</li>
+      <li>Mac: In Safari <b>Ablage → Zum Dock hinzufügen</b>, in Chrome ⋮ → <b>„Streamen, speichern und teilen“ → „Seite als App installieren“</b>.</li>
+    </ol>
+  </div>
 </div>
 
 <script type="module">
 import { Conversation } from "https://esm.sh/@elevenlabs/client@1.38.0";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
-
-const THEMES = {
-  blue:   "0, 212, 255",
-  red:    "255, 59, 48",
-  gold:   "255, 184, 28",
-  green:  "40, 255, 150",
-  purple: "170, 110, 255",
-};
-
+const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
 const $ = (id) => document.getElementById(id);
-let conv = null;
-let status = "idle";        // idle | connecting | listening | speaking
-let muted = false;
-let sessionStart = 0;
-let msgCount = 0;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isApple = isIOS || /Mac/.test(navigator.platform);
+const touch = matchMedia("(pointer: coarse)").matches;
 
-/* ---------- Theme ---------- */
-function setTheme(name) {
-  const rgb = THEMES[name] || THEMES.blue;
-  document.documentElement.style.setProperty("--c", rgb);
-  localStorage.setItem("jarvis-theme", name);
-  document.querySelector('meta[name="theme-color"]').content = "#02060c";
+/* Zustand (oben, damit alle Funktionen ihn sehen) */
+let conv = null, status = "idle", muted = false, textMode = false;
+const timers = [];
+
+/* ================= Farbmodi ================= */
+const THEMES = {
+  blue:   { name: "ARC",    c: "0, 212, 255",  c2: "140, 240, 255" },
+  red:    { name: "MARK",   c: "255, 48, 48",  c2: "255, 190, 40" },
+  green:  { name: "MATRIX", c: "0, 255, 110",  c2: "180, 255, 200" },
+  gold:   { name: "NACHT",  c: "255, 176, 0",  c2: "150, 150, 160" },
+  purple: { name: "XP",     c: "176, 110, 255", c2: "255, 110, 220" },
+};
+let theme = "blue";
+function setTheme(key) {
+  const t = THEMES[key] || THEMES.blue;
+  theme = THEMES[key] ? key : "blue";
+  document.documentElement.style.setProperty("--c", t.c);
+  document.documentElement.style.setProperty("--c2", t.c2);
+  localStorage.setItem("jarvis-theme", theme);
+  document.querySelectorAll("#modes button").forEach((b) => b.classList.toggle("on", b.dataset.k === theme));
+  accentRGB = t.c;
 }
-const sw = $("swatches");
-for (const [name, rgb] of Object.entries(THEMES)) {
+let accentRGB = THEMES.blue.c;
+for (const [k, t] of Object.entries(THEMES)) {
   const b = document.createElement("button");
-  b.style.background = `rgb(${rgb})`;
-  b.title = name;
-  b.onclick = () => setTheme(name);
-  sw.appendChild(b);
+  b.textContent = t.name; b.dataset.k = k; b.style.setProperty("--c-sw", `rgb(${t.c})`);
+  b.onclick = () => setTheme(k);
+  $("modes").appendChild(b);
 }
 setTheme(localStorage.getItem("jarvis-theme") || "blue");
+const A = (a) => `rgba(${accentRGB}, ${a})`;
 
-/* ---------- Uhr & System ---------- */
-const days = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-function tick() {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, "0");
-  $("clock").innerHTML = `${p(d.getHours())}:${p(d.getMinutes())}<span>:${p(d.getSeconds())}</span>`;
-  $("date").textContent = `${days[d.getDay()]}, ${d.toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" })}`;
-  if (sessionStart) {
-    const s = Math.floor((Date.now() - sessionStart) / 1000);
-    $("sess").textContent = `${p(Math.floor(s / 60))}:${p(s % 60)}`;
+/* ================= Matrix-Regen ================= */
+const rain = $("rain"), rctx = rain.getContext("2d");
+const GLYPHS = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF<>/{}[]=+*";
+let drops = [], FS = 16;
+function sizeRain() {
+  rain.width = innerWidth; rain.height = innerHeight;
+  FS = innerWidth < 700 ? 13 : 16;
+  drops = Array.from({ length: Math.ceil(innerWidth / FS) }, () => Math.random() * -50);
+}
+addEventListener("resize", sizeRain); sizeRain();
+let rainBoost = 0, lastRain = 0;
+function drawRain(now) {
+  const interval = 55 - rainBoost * 35;
+  if (now - lastRain < interval) return;
+  lastRain = now;
+  rctx.fillStyle = "rgba(0,0,0,.09)";
+  rctx.fillRect(0, 0, rain.width, rain.height);
+  rctx.font = `${FS}px "Share Tech Mono", monospace`;
+  for (let i = 0; i < drops.length; i++) {
+    const ch = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    const y = drops[i] * FS;
+    rctx.fillStyle = Math.random() < 0.04 ? "rgba(255,255,255,.9)" : A(0.85);
+    rctx.fillText(ch, i * FS, y);
+    if (y > rain.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i] += 1;
   }
 }
+
+/* ================= Boot-Sequenz ================= */
+const BOOT = [
+  ["> BIOS MK-II ......................... ", "OK"],
+  ["> LADE NEURALKERN [CLAUDE] .......... ", "OK"],
+  ["> VOX-SYNTHESE [ELEVENLABS] ......... ", "OK"],
+  ["> AUDIO-SUBSYSTEM ................... ", "OK"],
+  ["> HUD-RENDERER v2.0 ................. ", "OK"],
+  ["> GEDÄCHTNISBANK ..................... ", "OK"],
+  ["> VERSCHLÜSSELUNG AES-256 ........... ", "AKTIV"],
+  ["> IDENTIFIZIERE BENUTZER ............ ", "MARC"],
+  ["", ""],
+  ["  ALLE SYSTEME BETRIEBSBEREIT.", ""],
+];
+let bootDone = false;
+async function runBoot() {
+  const el = $("bootlog");
+  const fast = sessionStorage.getItem("jarvis-booted");
+  for (const [txt, ok] of BOOT) {
+    const line = document.createElement("div");
+    el.appendChild(line);
+    for (let i = 0; i < txt.length; i += fast ? 6 : 2) { line.textContent = txt.slice(0, i + 2); await sleep(fast ? 2 : 9); }
+    line.textContent = txt;
+    if (ok) { const s = document.createElement("span"); s.className = "ok"; s.textContent = "[" + ok + "]"; line.appendChild(s); }
+    await sleep(fast ? 20 : 90);
+  }
+  sessionStorage.setItem("jarvis-booted", "1");
+  bootDone = true;
+  $("bootgo").classList.add("show"); $("bootskip").classList.add("show");
+  document.body.classList.add("ready");
+}
+function closeBoot() { $("boot").classList.add("gone"); setTimeout(() => $("boot").remove(), 700); }
+$("boot").onclick = (e) => {
+  if (e.target.id === "bootskip") { closeBoot(); return; }
+  closeBoot(); start();
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+runBoot();
+$("build").textContent = new Date().toISOString().slice(2, 10).replace(/-/g, "") + "." + (Math.random() * 4096 | 0).toString(16).toUpperCase();
+
+/* ================= Uhr & Diagnose ================= */
+const DAYS = ["SONNTAG", "MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG"];
+const p2 = (n) => String(n).padStart(2, "0");
+let sessionStart = 0;
+function kw(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
+function tick() {
+  const d = new Date();
+  $("clock").innerHTML = `${p2(d.getHours())}:${p2(d.getMinutes())}<span>:${p2(d.getSeconds())}</span>`;
+  $("mclock").textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  $("date").textContent = `${DAYS[d.getDay()]} // ${d.toLocaleDateString("de-DE")}`;
+  const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  $("kw").textContent = `KW ${kw(d)} · TAG ${doy}/365 · UNIX ${Math.floor(d / 1000)}`;
+  if (sessionStart) { const s = Math.floor((Date.now() - sessionStart) / 1000); $("sess").textContent = `T+${p2(Math.floor(s / 60))}:${p2(s % 60)}`; }
+  tickTimers();
+}
 setInterval(tick, 1000); tick();
-
 const ua = navigator.userAgent;
-$("dev").textContent = /iPhone/.test(ua) ? "IPHONE" : /iPad/.test(ua) ? "IPAD" : /Android/.test(ua) ? "ANDROID" : /Mac/.test(ua) ? "MAC" : /Windows/.test(ua) ? "WINDOWS" : "TERMINAL";
-
-if (navigator.getBattery) {
-  navigator.getBattery().then((b) => {
-    const upd = () => {
-      $("bat").textContent = `${Math.round(b.level * 100)}%${b.charging ? " ⚡" : ""}`;
-      $("batbar").style.width = `${b.level * 100}%`;
-    };
-    upd(); b.onlevelchange = upd; b.onchargingchange = upd;
-  });
-} else { $("bat").textContent = "N/V"; }
-
+$("dev").textContent = /iPhone/.test(ua) ? "IPHONE" : /iPad/.test(ua) ? "IPAD" : /Android/.test(ua) ? "ANDROID" : /Mac/.test(ua) ? "MACOS" : /Windows/.test(ua) ? "WINDOWS" : "UNBEKANNT";
+$("cores").textContent = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency}x` : "N/V";
 function updNet() {
-  const on = navigator.onLine;
-  $("net").innerHTML = `<span class="dot ${on ? "on" : "warn"}"></span>${on ? "ONLINE" : "OFFLINE"}`;
+  const on = navigator.onLine, ct = navigator.connection?.effectiveType;
+  $("net").innerHTML = `<span class="dot ${on ? "on" : "warn"}"></span>${on ? "NETZ" : "OFFLINE"}`;
+  $("conn").textContent = on ? (ct ? ct.toUpperCase() : "ONLINE") : "OFFLINE";
 }
 addEventListener("online", updNet); addEventListener("offline", updNet); updNet();
+if (navigator.getBattery) navigator.getBattery().then((b) => { const u = () => { $("bat").textContent = `${Math.round(b.level * 100)}%${b.charging ? " +" : ""}`; $("batbar").style.width = `${b.level * 100}%`; }; u(); b.onlevelchange = u; b.onchargingchange = u; });
+else $("bat").textContent = "N/V";
 
-/* ---------- Log ---------- */
+/* Datenstrom (Deko) */
+const hexEl = $("hex"); const hexLines = [];
+setInterval(() => {
+  const addr = (Math.random() * 0xffffff | 0).toString(16).toUpperCase().padStart(6, "0");
+  const bytes = Array.from({ length: 8 }, () => (Math.random() * 256 | 0).toString(16).toUpperCase().padStart(2, "0")).join(" ");
+  hexLines.push(`0x${addr}  ${bytes}`); if (hexLines.length > 7) hexLines.shift();
+  hexEl.textContent = hexLines.join("\n");
+}, 180);
+
+/* ================= Log & Karten ================= */
+let msgCount = 0;
 function log(role, text) {
   const el = document.createElement("div");
   el.className = `msg ${role}`;
-  const who = role === "ai" ? "JARVIS" : role === "user" ? "SIR" : "SYSTEM";
-  el.innerHTML = `<span class="who">${who}</span><span class="txt"></span>`;
-  el.querySelector(".txt").textContent = text;
+  if (role === "sys") { el.textContent = "// " + text; }
+  else {
+    el.innerHTML = `<span class="who">${role === "ai" ? "JARVIS>" : "MARC>"}</span><span class="txt"></span>`;
+    typeOut(el.querySelector(".txt"), text, role === "ai");
+    $("count").textContent = `${++msgCount} MSG`;
+  }
   $("log").appendChild(el);
+  while ($("log").children.length > 60) $("log").firstChild.remove();
   $("log").scrollTop = $("log").scrollHeight;
-  if (role !== "sys") $("count").textContent = ++msgCount;
 }
-
-function card(title, content, link) {
+async function typeOut(node, text, animate) {
+  if (!animate) { node.textContent = text; return; }
+  node.classList.add("caret");
+  for (let i = 0; i <= text.length; i += 2) { node.textContent = text.slice(0, i); $("log").scrollTop = $("log").scrollHeight; await sleep(12); }
+  node.textContent = text; node.classList.remove("caret");
+}
+function card(title, content, action) {
   const c = document.createElement("div");
   c.className = "panel card";
   c.innerHTML = `<h3><span></span><button class="x" title="Schließen">✕</button></h3><pre></pre>`;
   c.querySelector("h3 span").textContent = title.toUpperCase();
-  c.querySelector("pre").textContent = content;
-  if (link) {
+  c.querySelector("pre").textContent = content || "";
+  if (action) {
     const a = document.createElement("a");
-    a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "→ Jetzt öffnen";
-    a.style.display = "inline-block"; a.style.marginTop = "8px";
+    a.className = "act"; a.href = action.href; a.textContent = action.label;
+    if (/^https?:/.test(action.href)) { a.target = "_blank"; a.rel = "noopener"; }
+    a.onclick = () => setTimeout(() => c.remove(), 400);
     c.appendChild(a);
   }
   c.querySelector(".x").onclick = () => c.remove();
-  const cards = $("cards");
-  cards.prepend(c);
-  while (cards.children.length > 2) cards.lastChild.remove();
+  $("cards").prepend(c);
+  while ($("cards").children.length > 3) $("cards").lastChild.remove();
+  return c;
 }
 
-/* ---------- Zustand ---------- */
+/* ================= Gedächtnis ================= */
+const MEM_KEY = "jarvis-memory";
+const mem = { all: () => JSON.parse(localStorage.getItem(MEM_KEY) || "[]"), set: (a) => { localStorage.setItem(MEM_KEY, JSON.stringify(a)); updMem(); } };
+function updMem() { $("memcount").textContent = `${mem.all().length} EINTRÄGE`; }
+updMem();
+
+/* ================= Timer ================= */
+function tickTimers() {
+  for (const t of timers) {
+    const left = Math.max(0, Math.round((t.end - Date.now()) / 1000));
+    t.el.textContent = `${p2(Math.floor(left / 60))}:${p2(left % 60)}`;
+    if (left === 0 && !t.done) {
+      t.done = true; t.el.classList.add("done"); beep(); log("sys", `TIMER „${t.label}“ ABGELAUFEN`);
+      if (conv && !textMode) conv.sendUserMessage(`[Systemmeldung, nicht von Marc] Der Timer „${t.label}“ ist gerade abgelaufen. Sag es Marc kurz.`);
+    }
+  }
+}
+let actx;
+function beep(pattern = [0, 0.25, 0.5]) {
+  try {
+    actx = actx || new AudioContext();
+    for (const off of pattern) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "square"; o.frequency.value = 880; g.gain.value = 0.06;
+      o.connect(g).connect(actx.destination);
+      o.start(actx.currentTime + off); o.stop(actx.currentTime + off + 0.15);
+    }
+  } catch {}
+}
+function powerUp() {
+  try {
+    actx = actx || new AudioContext();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(90, actx.currentTime); o.frequency.exponentialRampToValueAtTime(1400, actx.currentTime + 0.5);
+    g.gain.setValueAtTime(0.04, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.6);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.6);
+  } catch {}
+}
+
+/* ================= Wetter (Open-Meteo, ohne Schlüssel) ================= */
+const WMO = { 0: "klar", 1: "überwiegend klar", 2: "teils bewölkt", 3: "bedeckt", 45: "Nebel", 48: "Reifnebel", 51: "leichter Niesel", 53: "Niesel", 55: "starker Niesel",
+  61: "leichter Regen", 63: "Regen", 65: "starker Regen", 66: "gefrierender Regen", 67: "gefrierender Regen", 71: "leichter Schneefall", 73: "Schneefall", 75: "starker Schneefall",
+  77: "Schneegriesel", 80: "Regenschauer", 81: "Regenschauer", 82: "heftige Schauer", 85: "Schneeschauer", 86: "Schneeschauer", 95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Gewitter mit Hagel" };
+async function weather({ city } = {}) {
+  let lat, lon, place = city;
+  if (city) {
+    const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=${encodeURIComponent(city)}`).then((r) => r.json());
+    if (!g.results?.length) return `Ort „${city}“ nicht gefunden.`;
+    ({ latitude: lat, longitude: lon } = g.results[0]); place = g.results[0].name;
+  } else {
+    try {
+      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000, maximumAge: 6e5 }));
+      lat = pos.coords.latitude; lon = pos.coords.longitude; place = "deinem Standort";
+    } catch { return "Kein Standortzugriff. Frag Marc nach dem Ort."; }
+  }
+  const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`).then((r) => r.json());
+  const c = w.current, d = w.daily, r = Math.round;
+  const lines = [
+    `JETZT  ${r(c.temperature_2m)}°C (gefühlt ${r(c.apparent_temperature)}°) · ${WMO[c.weather_code] || "?"} · Wind ${r(c.wind_speed_10m)} km/h`,
+    `HEUTE  ${r(d.temperature_2m_min[0])}–${r(d.temperature_2m_max[0])}°C · ${WMO[d.weather_code[0]] || "?"} · Regen ${d.precipitation_probability_max[0] ?? "?"}%`,
+    `MORGEN ${r(d.temperature_2m_min[1])}–${r(d.temperature_2m_max[1])}°C · ${WMO[d.weather_code[1]] || "?"} · Regen ${d.precipitation_probability_max[1] ?? "?"}%`,
+  ];
+  card(`Wetter · ${place}`, lines.join("\n"));
+  return `Wetter in ${place}: ` + lines.join(". ");
+}
+
+/* ================= Client-Tools ================= */
+function tryOpen(href) { try { const w = window.open(href, "_blank", "noopener"); return !!w; } catch { return false; } }
+const clientTools = {
+  open_website: async ({ url }) => {
+    let u; try { u = new URL(url); } catch { return "Ungültige URL."; }
+    if (!/^https?:$/.test(u.protocol)) return "Nur http/https-Links erlaubt.";
+    if (tryOpen(u.href)) { log("sys", `GEÖFFNET ${u.hostname}`); return "Seite wurde geöffnet."; }
+    card("Link bereit", u.hostname + u.pathname, { href: u.href, label: "ÖFFNEN ›" });
+    return "Der Browser hat das automatische Öffnen blockiert; der Link liegt als Knopf auf dem HUD.";
+  },
+  show_on_screen: ({ title, content }) => { card(title || "Info", content || ""); return "Angezeigt."; },
+  set_theme: ({ color }) => { setTheme(color); log("sys", `MODUS ${THEMES[color]?.name || color}`); return "Modus gesetzt."; },
+
+  send_message: ({ channel, to = "", subject = "", text = "" }) => {
+    const e = encodeURIComponent, num = to.replace(/[^\d+]/g, "");
+    let href, label;
+    if (channel === "whatsapp") { href = `https://wa.me/${num.replace("+", "")}?text=${e(text)}`; label = "IN WHATSAPP SENDEN ›"; }
+    else if (channel === "email") { href = `mailto:${e(to)}?subject=${e(subject)}&body=${e(text)}`; label = "MAIL ÖFFNEN ›"; }
+    else if (channel === "telegram") { href = `https://t.me/share/url?url=${e(" ")}&text=${e(text)}`; label = "IN TELEGRAM SENDEN ›"; }
+    else { href = `sms:${num}${isIOS ? "&" : "?"}body=${e(text)}`; label = "NACHRICHT SENDEN ›"; }
+    card(`Entwurf · ${channel.toUpperCase()}${to ? " → " + to : ""}`, (subject ? `Betreff: ${subject}\n\n` : "") + text, { href, label });
+    return "Entwurf liegt mit Senden-Knopf auf dem HUD. Marc muss nur noch tippen und ggf. den Kontakt wählen.";
+  },
+  call_phone: ({ number }) => {
+    const num = (number || "").replace(/[^\d+]/g, "");
+    if (!num) return "Keine gültige Nummer.";
+    card("Anruf", num, { href: `tel:${num}`, label: "ANRUFEN ›" });
+    return "Anruf-Knopf liegt bereit.";
+  },
+  run_shortcut: ({ name, input }) => {
+    const href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}` + (input ? `&input=text&text=${encodeURIComponent(input)}` : "");
+    card(`Kurzbefehl`, `„${name}“${input ? "\nEingabe: " + input : ""}`, { href, label: "AUSFÜHREN ›" });
+    return "Kurzbefehl-Knopf liegt bereit. Falls der Kurzbefehl nicht existiert, muss Marc ihn in der Kurzbefehle-App anlegen.";
+  },
+  navigate_to: ({ destination, mode = "driving" }) => {
+    const e = encodeURIComponent(destination);
+    const href = isApple
+      ? `https://maps.apple.com/?daddr=${e}&dirflg=${{ driving: "d", walking: "w", transit: "r" }[mode] || "d"}`
+      : `https://www.google.com/maps/dir/?api=1&destination=${e}&travelmode=${mode}`;
+    if (tryOpen(href)) return "Navigation geöffnet.";
+    card("Navigation", destination, { href, label: "ROUTE STARTEN ›" });
+    return "Routen-Knopf liegt bereit.";
+  },
+  get_weather: async ({ city }) => { try { return await weather({ city }); } catch { return "Wetterdienst gerade nicht erreichbar."; } },
+  memory: ({ action, text = "" }) => {
+    const all = mem.all();
+    if (action === "save" && text) { all.push({ t: text, d: new Date().toLocaleDateString("de-DE") }); mem.set(all); log("sys", "IN GEDÄCHTNIS GESPEICHERT"); return "Gespeichert."; }
+    if (action === "delete") { const keep = all.filter((n) => !n.t.toLowerCase().includes(text.toLowerCase())); mem.set(keep); return `${all.length - keep.length} Notiz(en) gelöscht.`; }
+    if (!all.length) return "Keine Notizen gespeichert.";
+    card("Gedächtnisbank", all.map((n) => `› ${n.t}`).join("\n"));
+    return all.map((n) => `${n.t} (vom ${n.d})`).join("; ");
+  },
+  set_timer: ({ seconds, label = "Timer" }) => {
+    const s = Math.max(1, Math.min(86400, Number(seconds) || 0));
+    const c = card(`Timer · ${label}`, "");
+    const el = document.createElement("div"); el.className = "timer"; c.querySelector("pre").replaceWith(el);
+    timers.push({ end: Date.now() + s * 1000, label, el, done: false });
+    tickTimers();
+    return `Timer über ${s} Sekunden gestellt.`;
+  },
+};
+
+/* ================= Sitzung ================= */
 const LABELS = {
-  idle:       ["BEREIT", matchMedia("(pointer: coarse)").matches ? "Reaktor antippen" : "Reaktor klicken oder Leertaste"],
-  connecting: ["VERBINDE", "Systeme werden hochgefahren"],
-  listening:  ["HÖRE ZU", "Sprechen Sie, Sir"],
-  speaking:   ["SPRECHE", "Unterbrechen jederzeit möglich"],
+  idle: ["BEREIT", touch ? "Reaktor antippen" : "Reaktor klicken · Leertaste"],
+  connecting: ["VERBINDE", "Initialisiere Uplink …"],
+  listening: ["HÖRE ZU", "Sprechen Sie, Sir"],
+  speaking: ["SPRECHE", "Unterbrechen jederzeit möglich"],
 };
 function setStatus(s) {
   status = s;
   let [a, b] = LABELS[s];
   const live = s === "listening" || s === "speaking";
   if (live && textMode) { a = "TEXTMODUS"; b = "Kein Mikrofon – unten tippen"; }
-  $("state").innerHTML = `${a}<small>${muted && s === "listening" ? "Mikrofon stumm" : b}</small>`;
+  if (live && muted && s === "listening") b = "Mikrofon stumm";
+  $("state").innerHTML = `${a}<small>${b}</small>`;
   $("linkdot").className = "dot " + (live ? "on" : s === "connecting" ? "warn" : "");
-  $("linktxt").textContent = live ? "VERBUNDEN" : s === "connecting" ? "VERBINDE" : "STANDBY";
+  $("linktxt").textContent = live ? "UPLINK" : s === "connecting" ? "SYNC" : "STANDBY";
   $("toggle").textContent = s === "idle" ? "AKTIVIEREN" : "BEENDEN";
   $("mute").hidden = !live || textMode;
+  $("scopetag").textContent = s === "speaking" ? "VOX.OUT" : live ? "MIC.IN" : "IDLE";
 }
-
-/* ---------- Client-Tools (vom Agenten aufgerufen) ---------- */
-const clientTools = {
-  open_website: async ({ url }) => {
-    try {
-      const u = new URL(url);
-      if (!/^https?:$/.test(u.protocol)) return "Nur http/https-Links erlaubt.";
-      const w = window.open(u.href, "_blank", "noopener");
-      if (!w) {
-        card("Link bereit", u.hostname + u.pathname, u.href);
-        return "Der Browser hat das automatische Öffnen blockiert; der Link liegt als Karte auf dem HUD zum Antippen.";
-      }
-      log("sys", `› geöffnet: ${u.hostname}`);
-      return "Seite wurde geöffnet.";
-    } catch { return "Ungültige URL."; }
-  },
-  show_on_screen: ({ title, content }) => { card(title || "Info", content || ""); },
-  set_theme: ({ color }) => { setTheme(color); log("sys", `› Farbprofil: ${color}`); },
-};
-
-/* ---------- Sitzung ---------- */
-let textMode = false;
 async function start({ allowText = false } = {}) {
   if (conv || status === "connecting") return;
-  setStatus("connecting");
-  boot = 0;
-  textMode = false;
+  powerUp();
+  setStatus("connecting"); boot = 0; textMode = false;
   try {
     const s = await navigator.mediaDevices.getUserMedia({ audio: true });
     s.getTracks().forEach((t) => t.stop());
   } catch {
     if (!allowText) {
-      log("sys", "Kein Mikrofonzugriff. Bitte in den Browser-Einstellungen erlauben – oder unten tippen.");
-      setStatus("idle");
-      return;
+      log("sys", "KEIN MIKROFONZUGRIFF. In den Browser-Einstellungen erlauben – oder unten tippen.");
+      if (window.top !== window || /Electron|Claude/.test(navigator.userAgent)) log("sys", "Tipp: In Safari/Chrome öffnen, eingebettete Vorschauen blockieren das Mikro.");
+      setStatus("idle"); return;
     }
-    textMode = true;
-    log("sys", "Kein Mikrofon – Textmodus aktiv.");
+    textMode = true; log("sys", "KEIN MIKROFON – TEXTMODUS");
   }
   try {
     conv = await Conversation.startSession({
       agentId: AGENT_ID,
       ...(textMode ? { textOnly: true } : { connectionType: "webrtc" }),
       clientTools,
-      onConnect: () => { sessionStart = Date.now(); log("sys", "Verbindung hergestellt."); setStatus("listening"); },
-      onDisconnect: () => { conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "Verbindung getrennt."); },
-      onError: (e) => { console.error(e); log("sys", "Fehler: " + (e?.message || e)); },
+      onConnect: () => {
+        sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
+        const notes = mem.all();
+        const ctx = [`Gerät: ${$("dev").textContent}.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
+        setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
+      },
+      onDisconnect: () => { conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "UPLINK GETRENNT"); },
+      onError: (e) => { console.error(e); log("sys", "FEHLER: " + (e?.message || e)); },
       onModeChange: ({ mode }) => setStatus(mode === "speaking" ? "speaking" : "listening"),
-      onMessage: (m) => { const r = m.role || m.source; if (m.message) log(r === "user" ? "user" : "ai", m.message); },
+      onMessage: (m) => { const r = m.role || m.source; if (m.message && !m.message.startsWith("[Systemmeldung")) log(r === "user" ? "user" : "ai", m.message); },
     });
   } catch (e) {
-    console.error(e);
-    log("sys", "Start fehlgeschlagen: " + (e?.message || e));
-    conv = null; setStatus("idle");
+    console.error(e); log("sys", "START FEHLGESCHLAGEN: " + (e?.message || e)); conv = null; setStatus("idle");
   }
 }
 async function stop() { if (conv) await conv.endSession(); }
-
 $("toggle").onclick = () => (conv ? stop() : start());
 $("reactor").onclick = () => (conv ? stop() : start());
 $("mute").onclick = () => {
   if (!conv) return;
   muted = !muted; conv.setMicMuted(muted);
-  $("mute").classList.toggle("active", muted);
-  $("mute").textContent = muted ? "MIKRO AN" : "MIKRO AUS";
+  $("mute").classList.toggle("active", muted); $("mute").textContent = muted ? "MIKRO AN" : "MIKRO AUS";
   setStatus(status);
 };
 $("say").onsubmit = async (e) => {
   e.preventDefault();
-  const t = $("sayIn").value.trim();
-  if (!t) return;
+  const t = $("sayIn").value.trim(); if (!t) return;
   $("sayIn").value = "";
-  if (!conv) { await start({ allowText: true }); await new Promise((r) => setTimeout(r, 600)); }
+  if (!conv) { await start({ allowText: true }); await sleep(700); }
   if (conv) { conv.sendUserMessage(t); log("user", t); }
 };
 addEventListener("keydown", (e) => {
-  if (e.code === "Space" && document.activeElement !== $("sayIn")) { e.preventDefault(); conv ? stop() : start(); }
+  if (e.code === "Space" && document.activeElement !== $("sayIn") && bootDone) {
+    e.preventDefault(); if ($("boot")) closeBoot(); conv ? stop() : start();
+  }
+  if (e.key === "Escape") $("qrmodal").classList.remove("open");
 });
 
-/* ---------- Arc-Reaktor (Canvas) ---------- */
+/* ================= QR / Handy ================= */
+$("qrbtn").onclick = async () => {
+  $("qrurl").textContent = APP_URL;
+  $("qrmodal").classList.add("open");
+  if (!$("qrimg").src) {
+    try { const QR = (await import("https://esm.sh/qrcode@1.5.4")).default; $("qrimg").src = await QR.toDataURL(APP_URL, { margin: 1, width: 400, color: { dark: "#000", light: "#fff" } }); }
+    catch { $("qrimg").alt = "QR konnte nicht geladen werden"; }
+  }
+};
+$("qrclose").onclick = () => $("qrmodal").classList.remove("open");
+$("qrmodal").onclick = (e) => { if (e.target.id === "qrmodal") $("qrmodal").classList.remove("open"); };
+
+/* ================= Reaktor + Oszilloskop ================= */
 const cv = $("reactor"), ctx = cv.getContext("2d");
-let W = 0, DPR = 1, boot = 1, lvl = 0, t0 = performance.now();
+const sc = $("scope"), sctx = sc.getContext("2d");
+let W = 0, DPR = 1, boot = 0, lvl = 0;
+const t0 = performance.now();
 function resize() {
   DPR = Math.min(devicePixelRatio || 1, 2);
-  const r = cv.getBoundingClientRect();
-  W = r.width;
-  cv.width = r.width * DPR; cv.height = r.width * DPR;
+  const r = cv.getBoundingClientRect(); W = r.width; cv.width = W * DPR; cv.height = W * DPR;
+  const s = sc.getBoundingClientRect(); sc.width = s.width * DPR; sc.height = s.height * DPR;
 }
-new ResizeObserver(resize).observe(cv); resize();
-
-function accent(a = 1) { return `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--c")}, ${a})`; }
-
+new ResizeObserver(resize).observe(cv); new ResizeObserver(resize).observe(sc); resize();
 let freq = new Uint8Array(64);
+const RING_TXT = " J.A.R.V.I.S. • NEURAL INTERFACE • VOX ONLINE • CORE TEMP NOMINAL • ";
+
 function frame(now) {
   const t = (now - t0) / 1000;
   const live = !!conv;
-  boot = Math.min(1, boot + 0.02);
+  boot = Math.min(1, boot + 0.015);
 
-  // Pegel bestimmen
   let target = 0;
-  if (live) {
+  if (live && !textMode) {
     try {
-      if (textMode) { target = 0.1 + 0.05 * Math.sin(t * 3); }
-      else if (status === "speaking") { target = conv.getOutputVolume(); freq = conv.getOutputByteFrequencyData() || freq; }
-      else { target = conv.getInputVolume(); freq = conv.getInputByteFrequencyData() || freq; }
       const iv = conv.getInputVolume(), ov = conv.getOutputVolume();
-      $("micv").textContent = muted ? "STUMM" : Math.round(iv * 100) + "%"; $("micbar").style.width = Math.min(100, iv * 160) + "%";
-      $("outv").textContent = Math.round(ov * 100) + "%"; $("outbar").style.width = Math.min(100, ov * 160) + "%";
+      if (status === "speaking") { target = ov; freq = conv.getOutputByteFrequencyData() || freq; }
+      else { target = iv; freq = conv.getInputByteFrequencyData() || freq; }
+      $("micv").textContent = muted ? "STUMM" : `${Math.round(iv * 100)}%`; $("micbar").style.width = `${Math.min(100, iv * 160)}%`;
+      $("outv").textContent = `${Math.round(ov * 100)}%`; $("outbar").style.width = `${Math.min(100, ov * 160)}%`;
     } catch {}
   } else {
-    target = status === "connecting" ? 0.25 + 0.2 * Math.sin(t * 8) : 0.06 + 0.04 * Math.sin(t * 1.4);
-    freq.fill(0);
+    target = status === "connecting" ? 0.3 + 0.2 * Math.sin(t * 9) : 0.07 + 0.04 * Math.sin(t * 1.3);
+    freq = freq.map((_, i) => live ? 40 + 30 * Math.sin(t * 4 + i) : 0);
   }
   lvl += (Math.min(1, target * 1.6) - lvl) * 0.2;
+  rainBoost += ((status === "speaking" ? 1 : status === "listening" ? 0.35 : 0) - rainBoost) * 0.05;
+  drawRain(now);
 
-  const c = W / 2, R = W / 2;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.clearRect(0, 0, W, W);
-  ctx.lineCap = "round";
-  const A = (a) => accent(a * boot);
+  const c = W / 2, R = W / 2, B = (a) => A(a * boot);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, W); ctx.lineCap = "round";
 
-  // äußerer Tick-Ring
-  ctx.save(); ctx.translate(c, c); ctx.rotate(t * 0.05);
-  for (let i = 0; i < 120; i++) {
-    const a = (i / 120) * Math.PI * 2, long = i % 10 === 0;
-    const r1 = R * 0.96, r2 = R * (long ? 0.9 : 0.93);
-    ctx.strokeStyle = A(long ? 0.7 : 0.25); ctx.lineWidth = long ? 2 : 1;
+  // Fadenkreuz
+  ctx.strokeStyle = B(0.12); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, c); ctx.lineTo(W, c); ctx.moveTo(c, 0); ctx.lineTo(c, W); ctx.stroke();
+
+  // Radar-Sweep
+  ctx.save(); ctx.translate(c, c); ctx.rotate(t * 0.9);
+  const grad = ctx.createConicGradient ? ctx.createConicGradient(0, 0, 0) : null;
+  if (grad) { grad.addColorStop(0, A(0.18 * boot)); grad.addColorStop(0.12, A(0)); grad.addColorStop(1, A(0)); ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.96, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+
+  // Tick-Ring
+  ctx.save(); ctx.translate(c, c); ctx.rotate(t * 0.04);
+  for (let i = 0; i < 180; i++) {
+    const a = (i / 180) * Math.PI * 2, long = i % 15 === 0, mid = i % 5 === 0;
+    const r1 = R * 0.97, r2 = R * (long ? 0.9 : mid ? 0.93 : 0.95);
+    ctx.strokeStyle = B(long ? 0.85 : mid ? 0.4 : 0.18); ctx.lineWidth = long ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
   }
   ctx.restore();
 
-  // segmentierte Bögen, gegenläufig
+  // Text-Ring
+  ctx.save(); ctx.translate(c, c); ctx.rotate(-t * 0.12);
+  ctx.font = `${Math.max(9, R * 0.045)}px "Share Tech Mono", monospace`; ctx.fillStyle = B(0.55); ctx.textAlign = "center";
+  const txt = RING_TXT.repeat(2), step = (Math.PI * 2) / txt.length;
+  for (let i = 0; i < txt.length; i++) { ctx.save(); ctx.rotate(i * step); ctx.fillText(txt[i], 0, -R * 0.83); ctx.restore(); }
+  ctx.restore();
+
+  // Segment-Bögen
   const arcs = [
-    { r: 0.84, w: 3, seg: 3, gap: 0.5, sp: -0.25, a: 0.8 },
-    { r: 0.78, w: 1, seg: 1, gap: 0.0, sp: 0, a: 0.25 },
-    { r: 0.72, w: 8, seg: 12, gap: 0.12, sp: 0.15 + lvl * 0.8, a: 0.35 },
-    { r: 0.64, w: 2, seg: 5, gap: 0.9, sp: -0.6, a: 0.9 },
+    { r: 0.76, w: 3, seg: 3, gap: 0.55, sp: -0.3, a: 0.9 },
+    { r: 0.715, w: 10, seg: 24, gap: 0.07, sp: 0.12 + lvl * 0.9, a: 0.3 + lvl * 0.4 },
+    { r: 0.66, w: 2, seg: 6, gap: 0.7, sp: -0.7, a: 0.8 },
+    { r: 0.62, w: 1, seg: 1, gap: 0, sp: 0, a: 0.3 },
   ];
   for (const k of arcs) {
     ctx.save(); ctx.translate(c, c); ctx.rotate(t * k.sp);
-    ctx.strokeStyle = A(k.a); ctx.lineWidth = k.w;
-    const step = (Math.PI * 2) / k.seg;
-    for (let i = 0; i < k.seg; i++) {
-      ctx.beginPath(); ctx.arc(0, 0, R * k.r, i * step, (i + 1) * step - k.gap * (k.seg > 1 ? 1 : 0)); ctx.stroke();
-    }
+    ctx.strokeStyle = B(k.a); ctx.lineWidth = k.w; const st = (Math.PI * 2) / k.seg;
+    for (let i = 0; i < k.seg; i++) { ctx.beginPath(); ctx.arc(0, 0, R * k.r, i * st, (i + 1) * st - (k.seg > 1 ? k.gap : 0)); ctx.stroke(); }
     ctx.restore();
   }
 
+  // Sekundärfarbe: Hexagon-Rahmen
+  ctx.save(); ctx.translate(c, c); ctx.rotate(t * 0.25);
+  ctx.strokeStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--c2")}, ${0.45 * boot})`; ctx.lineWidth = 1.5;
+  ctx.beginPath(); for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * R * 0.555, Math.sin(a) * R * 0.555); } ctx.stroke();
+  ctx.restore();
+
   // Frequenz-Strahlen
-  const bars = 72, base = R * 0.46;
+  const bars = 90, base = R * 0.44;
   ctx.save(); ctx.translate(c, c); ctx.rotate(-Math.PI / 2);
   for (let i = 0; i < bars; i++) {
     const idx = Math.floor(((i < bars / 2 ? i : bars - i) / (bars / 2)) * Math.min(freq.length, 48));
-    let v = (freq[idx] || 0) / 255;
-    v = live ? v : 0.05 + 0.05 * Math.sin(t * 2 + i * 0.5);
-    const len = R * (0.02 + v * 0.16) * boot;
-    const a = (i / bars) * Math.PI * 2;
-    ctx.strokeStyle = A(0.35 + v * 0.65); ctx.lineWidth = Math.max(1.5, R * 0.012);
-    ctx.beginPath(); ctx.moveTo(Math.cos(a) * base, Math.sin(a) * base);
-    ctx.lineTo(Math.cos(a) * (base + len), Math.sin(a) * (base + len)); ctx.stroke();
+    let v = (freq[idx] || 0) / 255; if (!live) v = 0.04 + 0.04 * Math.sin(t * 2 + i * 0.4);
+    const len = R * (0.015 + v * 0.11) * boot, a = (i / bars) * Math.PI * 2;
+    ctx.strokeStyle = B(0.35 + v * 0.65); ctx.lineWidth = Math.max(1.5, R * 0.01);
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * base, Math.sin(a) * base); ctx.lineTo(Math.cos(a) * (base + len), Math.sin(a) * (base + len)); ctx.stroke();
   }
   ctx.restore();
 
-  // innerer Ring + Dreiecks-Kern (Reaktor-Look)
-  const pulse = 1 + lvl * 0.18;
-  ctx.save(); ctx.translate(c, c);
-  ctx.strokeStyle = A(0.9); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0, Math.PI * 2); ctx.stroke();
   // Spulen
-  ctx.rotate(t * 0.1);
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    ctx.save(); ctx.rotate(a);
-    ctx.fillStyle = A(0.18 + lvl * 0.5);
-    ctx.fillRect(R * 0.3, -R * 0.025, R * 0.09, R * 0.05);
-    ctx.restore();
-  }
+  const pulse = 1 + lvl * 0.2;
+  ctx.save(); ctx.translate(c, c);
+  ctx.strokeStyle = B(0.95); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 0.4, 0, Math.PI * 2); ctx.stroke();
+  ctx.rotate(t * 0.15);
+  for (let i = 0; i < 12; i++) { ctx.save(); ctx.rotate((i / 12) * Math.PI * 2); ctx.fillStyle = B(0.2 + lvl * 0.6); ctx.fillRect(R * 0.29, -R * 0.022, R * 0.085, R * 0.044); ctx.restore(); }
   ctx.restore();
 
-  // Glühender Kern
-  const g = ctx.createRadialGradient(c, c, 0, c, c, R * 0.3 * pulse);
-  g.addColorStop(0, `rgba(255,255,255,${0.95 * boot})`);
-  g.addColorStop(0.25, A(0.9));
-  g.addColorStop(0.6, A(0.25 + lvl * 0.3));
-  g.addColorStop(1, A(0));
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(c, c, R * 0.3 * pulse, 0, Math.PI * 2); ctx.fill();
+  // Kern
+  const g = ctx.createRadialGradient(c, c, 0, c, c, R * 0.29 * pulse);
+  g.addColorStop(0, `rgba(255,255,255,${0.95 * boot})`); g.addColorStop(0.22, B(0.95)); g.addColorStop(0.6, B(0.25 + lvl * 0.35)); g.addColorStop(1, B(0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R * 0.29 * pulse, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(c, c); ctx.rotate(-t * 0.25);
+  ctx.strokeStyle = `rgba(255,255,255,${0.55 + lvl * 0.45})`; ctx.lineWidth = 1.6; ctx.beginPath();
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 - Math.PI / 2, r = R * 0.15 * pulse; ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
+  ctx.closePath(); ctx.stroke(); ctx.restore();
 
-  // Kern-Dreieck
-  ctx.save(); ctx.translate(c, c); ctx.rotate(-t * 0.2);
-  ctx.strokeStyle = `rgba(255,255,255,${0.5 + lvl * 0.5})`; ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 - Math.PI / 2; const r = R * 0.16 * pulse; ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
-  ctx.closePath(); ctx.stroke();
-  ctx.restore();
-
-  // Lade-Bogen beim Verbinden
   if (status === "connecting") {
-    ctx.save(); ctx.translate(c, c); ctx.rotate(t * 4);
-    ctx.strokeStyle = A(1); ctx.lineWidth = 4; ctx.shadowColor = A(1); ctx.shadowBlur = 16;
-    ctx.beginPath(); ctx.arc(0, 0, R * 0.88, 0, Math.PI * 0.4); ctx.stroke();
-    ctx.restore();
+    ctx.save(); ctx.translate(c, c); ctx.rotate(t * 5); ctx.strokeStyle = B(1); ctx.lineWidth = 4; ctx.shadowColor = B(1); ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, Math.PI * 0.45); ctx.stroke(); ctx.restore();
+  }
+
+  // Oszilloskop
+  const sw = sc.width / DPR, sh = sc.height / DPR;
+  if (sw > 0) {
+    sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.clearRect(0, 0, sw, sh);
+    sctx.strokeStyle = A(0.15); sctx.beginPath(); sctx.moveTo(0, sh / 2); sctx.lineTo(sw, sh / 2); sctx.stroke();
+    sctx.strokeStyle = A(0.95); sctx.lineWidth = 1.5; sctx.shadowColor = A(1); sctx.shadowBlur = 6; sctx.beginPath();
+    for (let x = 0; x <= sw; x += 2) {
+      const i = Math.floor((x / sw) * 40), v = (freq[i] || 0) / 255;
+      const y = sh / 2 + Math.sin(x * 0.08 + t * 8) * (2 + v * sh * 0.42) * (live ? 1 : 0.4) + Math.sin(x * 0.31 - t * 5) * v * 6;
+      x ? sctx.lineTo(x, y) : sctx.moveTo(x, y);
+    }
+    sctx.stroke(); sctx.shadowBlur = 0;
   }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 setStatus("idle");
-log("sys", "J.A.R.V.I.S. bereit. Reaktor antippen, um zu sprechen.");
+log("sys", "J.A.R.V.I.S. ONLINE. WARTE AUF BEFEHL.");
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
