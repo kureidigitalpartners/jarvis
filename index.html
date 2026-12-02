@@ -142,6 +142,7 @@
   .btn:active { transform: scale(.97); }
   .btn.ghost { background: transparent; color: var(--accent); outline: 1px solid var(--dim); box-shadow: none; }
   .btn.ghost.active { color: #ff4d4d; outline-color: #ff4d4d; }
+  #brief.morning { background: rgba(var(--c), .18); box-shadow: 0 0 18px rgba(var(--c), .5); animation: blink 2.4s infinite; }
   form.say { display: flex; flex: 0 1 440px; }
   form.say input { flex: 1; min-width: 0; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
     font: 15px var(--mono); padding: 12px 14px; outline: none; }
@@ -283,6 +284,7 @@
   <footer>
     <button class="btn" id="toggle">AKTIVIEREN</button>
     <button class="btn ghost" id="mute" hidden>MIKRO AUS</button>
+    <button class="btn ghost" id="brief" title="Morgen-Briefing: Termine, Mails, Wetter, Websites, Nachrichten">☀ BRIEFING</button>
     <form class="say" id="say" autocomplete="off">
       <input id="sayIn" placeholder="> befehl eingeben_" enterkeyhint="send">
       <button>SENDEN</button>
@@ -708,6 +710,17 @@ async function start({ allowText = false } = {}) {
 }
 async function stop() { if (conv) await conv.endSession(); }
 $("toggle").onclick = () => (conv ? stop() : start());
+
+/* Morgen-Briefing: morgens hervorgehoben, ein Tipp startet JARVIS direkt mit dem Briefing */
+const hour = new Date().getHours();
+const briefedToday = localStorage.getItem("jarvis-briefed") === new Date().toDateString();
+if (hour >= 5 && hour < 11 && !briefedToday) $("brief").classList.add("morning");
+$("brief").onclick = async () => {
+  $("brief").classList.remove("morning");
+  localStorage.setItem("jarvis-briefed", new Date().toDateString());
+  if (!conv) { await start({ allowText: true }); await sleep(900); }
+  if (conv) { const msg = hour < 12 ? "Guten Morgen, Jarvis. Briefing bitte." : "Jarvis, gib mir ein kurzes Lagebriefing."; conv.sendUserMessage(msg); log("user", msg); }
+};
 $("reactor").onclick = () => (conv ? stop() : start());
 $("mute").onclick = () => {
   if (!conv) return;
