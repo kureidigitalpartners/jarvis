@@ -590,6 +590,15 @@ const clientTools = {
     return "Der Browser hat das automatische Öffnen blockiert; der Link liegt als Knopf auf dem HUD.";
   },
   show_on_screen: ({ title, content }) => { card(title || "Info", content || ""); return "Angezeigt."; },
+  show_image: ({ url, caption = "" }) => {
+    let u; try { u = new URL(url); } catch { return "Ungültige Bild-URL."; }
+    if (u.protocol !== "https:") return "Nur https-Bilder.";
+    const c = card(caption || "Bild", "", { href: u.href, label: "ÖFFNEN / SPEICHERN ›" });
+    const img = document.createElement("img");
+    img.src = u.href; img.alt = caption; img.style.cssText = "width:100%;display:block;margin-top:4px;border:1px solid var(--faint)";
+    c.querySelector("pre").replaceWith(img);
+    return "Angezeigt.";
+  },
   set_theme: ({ color }) => { setTheme(color); log("sys", `MODUS ${THEMES[color]?.name || color}`); return "Modus gesetzt."; },
 
   send_message: ({ channel, to = "", subject = "", text = "" }) => {
