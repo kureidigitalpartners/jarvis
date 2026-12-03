@@ -142,6 +142,8 @@
   .btn:active { transform: scale(.97); }
   .btn.ghost { background: transparent; color: var(--accent); outline: 1px solid var(--dim); box-shadow: none; }
   .btn.ghost.active { color: #ff4d4d; outline-color: #ff4d4d; }
+  #wake.on { color: #000; background: var(--accent); box-shadow: 0 0 18px rgba(var(--c), .5); }
+  #wake.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #000; margin-right: 8px; animation: blink 1.2s infinite; }
   #brief.morning { background: rgba(var(--c), .18); box-shadow: 0 0 18px rgba(var(--c), .5); animation: blink 2.4s infinite; }
   form.say { display: flex; flex: 0 1 620px; align-items: stretch; }
   form.say textarea { flex: 1; min-width: 0; resize: none; min-height: 48px; max-height: 160px; line-height: 1.4; overflow-y: auto; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
@@ -332,6 +334,7 @@
     <button class="btn" id="toggle">AKTIVIEREN</button>
     <button class="btn ghost" id="mute" hidden>MIKRO AUS</button>
     <button class="btn ghost" id="brief" title="Morgen-Briefing: Termine, Mails, Wetter, Websites, Nachrichten">☀ BRIEFING</button>
+    <button class="btn ghost" id="wake" hidden title="Weckwort: JARVIS hört im Hintergrund auf „Jarvis“ und startet dann von selbst">◉ HEY JARVIS</button>
     <form class="say" id="say" autocomplete="off">
       <textarea id="sayIn" rows="1" placeholder="> befehl eingeben_ (Enter = senden, Shift+Enter = neue Zeile)" enterkeyhint="send"></textarea>
       <button>SENDEN</button>
@@ -828,6 +831,47 @@ async function start({ allowText = false } = {}) {
 }
 async function stop() { if (conv) await conv.endSession(); }
 $("toggle").onclick = () => (conv ? stop() : start());
+
+
+/* ================= „Hey Jarvis“ – Weckwort =================
+   Nutzt die Spracherkennung des Browsers (Chrome: Google-Server, Safari: Apple).
+   Läuft nur, solange JARVIS nicht aktiv ist, und nur wenn Marc es einschaltet. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let wakeOn = false, wakeRec = null, wakeRestart = 0;
+function wakeListen() {
+  if (!wakeOn || conv || status === "connecting" || wakeRec) return;
+  const r = new SR();
+  r.lang = "de-DE"; r.continuous = true; r.interimResults = true;
+  r.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript.toLowerCase();
+      if (/\b(jarvis|dschawis|tschawis|jarwis|javis|charvis)\b/.test(t)) {
+        log("sys", "WECKWORT ERKANNT");
+        try { r.abort(); } catch {}
+        wakeRec = null;
+        start();
+        return;
+      }
+    }
+  };
+  r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { setWake(false); log("sys", "WECKWORT: Spracherkennung nicht erlaubt."); } };
+  r.onend = () => { wakeRec = null; clearTimeout(wakeRestart); wakeRestart = setTimeout(wakeListen, 400); };
+  try { r.start(); wakeRec = r; } catch { wakeRec = null; }
+}
+function wakeStop() { clearTimeout(wakeRestart); if (wakeRec) { try { wakeRec.abort(); } catch {} wakeRec = null; } }
+function setWake(on) {
+  wakeOn = on; localStorage.setItem("jarvis-wake", on ? "1" : "0");
+  $("wake").classList.toggle("on", on);
+  $("wake").textContent = on ? "HÖRT AUF „JARVIS“" : "◉ HEY JARVIS";
+  on ? wakeListen() : wakeStop();
+}
+if (SR) {
+  $("wake").hidden = false;
+  $("wake").onclick = () => { setWake(!wakeOn); if (wakeOn) log("sys", "WECKWORT AKTIV – sagen Sie „Jarvis“."); };
+  if (localStorage.getItem("jarvis-wake") === "1") setTimeout(() => setWake(true), 1500);
+  // Während eines Gesprächs pausieren, danach wieder lauschen
+  setInterval(() => { if (!wakeOn) return; if (conv || status === "connecting") wakeStop(); else wakeListen(); }, 2000);
+}
 
 /* Morgen-Briefing: morgens hervorgehoben, ein Tipp startet JARVIS direkt mit dem Briefing */
 const hour = new Date().getHours();
