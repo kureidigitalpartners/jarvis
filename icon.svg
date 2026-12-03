@@ -2,13 +2,13 @@
   <defs>
     <radialGradient id="g" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#fff"/>
-      <stop offset=".3" stop-color="#00d4ff"/>
-      <stop offset="1" stop-color="#00d4ff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#00ff6e"/>
+      <stop offset="1" stop-color="#00ff6e" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="512" height="512" fill="#02060c"/>
-  <circle cx="256" cy="256" r="200" fill="none" stroke="#00d4ff" stroke-opacity=".35" stroke-width="22" stroke-dasharray="40 14"/>
-  <circle cx="256" cy="256" r="160" fill="none" stroke="#00d4ff" stroke-width="5"/>
+  <circle cx="256" cy="256" r="200" fill="none" stroke="#00ff6e" stroke-opacity=".35" stroke-width="22" stroke-dasharray="40 14"/>
+  <circle cx="256" cy="256" r="160" fill="none" stroke="#00ff6e" stroke-width="5"/>
   <circle cx="256" cy="256" r="130" fill="url(#g)"/>
   <polygon points="256,186 317,291 195,291" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
 </svg>
