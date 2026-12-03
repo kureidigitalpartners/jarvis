@@ -197,6 +197,37 @@
     .modes { order: 4; width: 100%; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+  .view-switch { border:1px solid var(--dim); background:#101a22; color:var(--text); border-radius:20px; padding:9px 14px; font:600 13px system-ui; cursor:pointer }
+  .desk-only { display:none }
+  #app.desk { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr) auto; max-width:1420px; margin:auto }
+  .desk .left,.desk .core,.desk .hexp,.desk .hint-panel { display:none }
+  .desk .right { grid-row:2; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr); gap:clamp(12px,2vw,28px); overflow:auto; padding:8px 0 }
+  .desk .desk-only { display:block }
+  .desk .collection { min-width:0; overflow:auto }
+  .desk .log-panel { grid-column:1; grid-row:1; min-height:0; padding:clamp(16px,2vw,30px) }
+  .desk .collection { grid-column:2; grid-row:1 }
+  .desk .desk-head { font:600 clamp(22px,3vw,34px)/1.2 system-ui; color:var(--text); margin:0 0 16px; letter-spacing:-.035em }
+  .desk .log-panel h3 { margin-bottom:16px }
+  .desk #log { overflow:auto; min-height:0; gap:16px }
+  .desk .msg:not(.sys),.desk .card pre { font:16px/1.65 system-ui; overflow-wrap:anywhere; white-space:pre-wrap }
+  .desk .msg .who { display:block; margin-bottom:4px; color:var(--accent) }
+  .desk .msg.user { border-left:2px solid var(--dim); padding-left:12px }
+  .desk .card { padding:18px }
+  .desk a,.txt a,.card pre a { color:var(--accent) }
+  .desk .act {color:#000}
+  .desk .desk-actions { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px }
+  .desk-actions a,.desk-actions button { padding:9px 12px; font:600 14px system-ui; border:1px solid var(--faint); background:#111b20; border-radius:6px; cursor:pointer; text-decoration:none; color:var(--text) }
+  .desk #cards:empty::after { content:'Bilder, Entwürfe und Links aus deinem Gespräch erscheinen hier.'; padding:20px; border:1px dashed var(--dim); font:15px/1.6 system-ui; color:var(--text) }
+  .desk .card img { max-height:40vh; object-fit:contain }
+  @media(max-width:740px){
+    #app.desk .right {display:flex;flex-direction:column;overflow:auto}
+    .desk .collection,.desk .log-panel {overflow:visible;flex:none}
+    .desk .log-panel {order:-1}
+    .desk #log {max-height:38vh}
+    header {flex-wrap:wrap}
+    .hdr-r {flex-wrap:wrap}
+  }
 </style>
 </head>
 <body>
@@ -219,7 +250,7 @@
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
       <div class="sub">NEURAL INTERFACE // MK-II // BUILD <span id="build"></span></div>
     </div>
-    <div class="hdr-r">
+    <div class="hdr-r"><button class="view-switch" id="viewSwitch" type="button" aria-pressed="false">Dashboard</button>
       <span class="mini-clock" id="mclock">--:--</span>
       <span class="pill opt" id="net"><span class="dot on"></span>NETZ</span>
       <span class="pill btnish" id="qrbtn" title="Auf dem Handy öffnen">⧉ HANDY</span>
@@ -260,8 +291,15 @@
   </main>
 
   <aside class="side right">
-    <div id="cards"></div>
-    <div class="panel log-panel">
+    <section class="collection"><h2 class="desk-only desk-head">Ergebnisse</h2>
+      <nav class="desk-only desk-actions" aria-label="Schnellzugriff">
+        <a href="https://www.google.com/maps" target="_blank" rel="noopener">Maps ↗</a>
+        <a href="https://web.whatsapp.com/" target="_blank" rel="noopener">WhatsApp ↗</a>
+        <a href="mailto:">Mail ↗</a>
+        <button type="button" id="pickFile">Datei ansehen</button>
+        <input hidden type="file" id="artifactFile" accept=".txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp,.gif">
+      </nav><div id="cards"></div></section>
+    <div class="panel log-panel"><h2 class="desk-only desk-head">Gespräch</h2>
       <h3><span>KOMM-KANAL</span><span class="tag" id="count">0 MSG</span></h3>
       <div id="log"></div>
     </div>
@@ -481,25 +519,60 @@ function log(role, text) {
   if (role === "sys") { el.textContent = "// " + text; }
   else {
     el.innerHTML = `<span class="who">${role === "ai" ? "JARVIS>" : "MARC>"}</span><span class="txt"></span>`;
-    typeOut(el.querySelector(".txt"), text, role === "ai");
+    renderText(el.querySelector(".txt"), text);
     $("count").textContent = `${++msgCount} MSG`;
   }
   $("log").appendChild(el);
   while ($("log").children.length > 60) $("log").firstChild.remove();
   $("log").scrollTop = $("log").scrollHeight;
 }
-async function typeOut(node, text, animate) {
-  if (!animate) { node.textContent = text; return; }
-  node.classList.add("caret");
-  for (let i = 0; i <= text.length; i += 2) { node.textContent = text.slice(0, i); $("log").scrollTop = $("log").scrollHeight; await sleep(12); }
-  node.textContent = text; node.classList.remove("caret");
+function renderText(node, value) {
+  node.replaceChildren();
+  for (const part of String(value).split(/(https?:\/\/[^\s<>"\x27]+)/gi)) {
+    if (!/^https?:\/\//i.test(part)) { node.append(part); continue; }
+    const link = document.createElement("a");
+    link.href = part; link.textContent = part;
+    link.target = "_blank"; link.rel = "noopener noreferrer";
+    node.append(link);
+  }
 }
+function updateView() {
+  const active = location.hash === "#dashboard";
+  $("app").classList.toggle("desk", active);
+  $("viewSwitch").textContent = active ? "Zum HUD" : "Dashboard";
+  $("viewSwitch").setAttribute("aria-pressed", String(active));
+}
+$("viewSwitch").onclick = () => { location.hash = location.hash === "#dashboard" ? "hud" : "dashboard"; };
+window.addEventListener("hashchange", updateView);
+updateView();
+$("pickFile").onclick = () => $("artifactFile").click();
+$("artifactFile").onchange = async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { card(file.name, "Die Vorschau unterstützt Dateien bis 20 MB."); return; }
+  try {
+    if (/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.alt = file.name; image.src = reader.result; image.style.width = "100%";
+        card(file.name, "").querySelector("pre").replaceWith(image);
+      };
+      reader.onerror = () => card(file.name, "Bild konnte nicht geladen werden.");
+      reader.readAsDataURL(file);
+    } else {
+      const preview = await file.slice(0, 100000).text();
+      card(file.name, preview + (file.size > 100000 ? "\n… Vorschau gekürzt" : ""));
+    }
+  } catch { card(file.name, "Datei konnte nicht geöffnet werden."); }
+};
 function card(title, content, action) {
   const c = document.createElement("div");
   c.className = "panel card";
   c.innerHTML = `<h3><span></span><button class="x" title="Schließen">✕</button></h3><pre></pre>`;
   c.querySelector("h3 span").textContent = title.toUpperCase();
-  c.querySelector("pre").textContent = content || "";
+  renderText(c.querySelector("pre"), content || "");
   if (action) {
     const a = document.createElement("a");
     a.className = "act"; a.href = action.href; a.textContent = action.label;
