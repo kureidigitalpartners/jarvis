@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
-    --c: 0, 212, 255;      /* Primärfarbe RGB */
-    --c2: 120, 240, 255;   /* Sekundärfarbe RGB */
+    --c: 0, 255, 110;      /* Primärfarbe RGB – fest Matrix-Grün */
+    --c2: 180, 255, 200;   /* Sekundärfarbe RGB */
     --accent: rgb(var(--c));
     --accent2: rgb(var(--c2));
     --dim: rgba(var(--c), .55);
@@ -111,7 +111,7 @@
 
   /* Log */
   .log-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  #log { flex: 1; min-height: 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; font-size: 15px; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+  #log { flex: 1; min-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 16px; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
   .msg { line-height: 1.38; animation: in .3s ease-out; }
   .msg .who { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-right: 6px; }
   .msg.ai .txt { color: var(--text); }
@@ -143,13 +143,14 @@
   .btn.ghost { background: transparent; color: var(--accent); outline: 1px solid var(--dim); box-shadow: none; }
   .btn.ghost.active { color: #ff4d4d; outline-color: #ff4d4d; }
   #brief.morning { background: rgba(var(--c), .18); box-shadow: 0 0 18px rgba(var(--c), .5); animation: blink 2.4s infinite; }
-  form.say { display: flex; flex: 0 1 440px; }
-  form.say input { flex: 1; min-width: 0; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
+  form.say { display: flex; flex: 0 1 620px; align-items: stretch; }
+  form.say textarea { flex: 1; min-width: 0; resize: none; min-height: 48px; max-height: 160px; line-height: 1.4; overflow-y: auto; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
     font: 15px var(--mono); padding: 12px 14px; outline: none; }
-  form.say input:focus { border-color: var(--dim); }
-  form.say input::placeholder { color: var(--dim); }
+  form.say textarea:focus { border-color: var(--dim); }
+  form.say textarea::placeholder { color: var(--dim); }
   form.say button { border: 1px solid var(--faint); background: rgba(var(--c), .12); color: var(--accent); padding: 0 14px; cursor: pointer; font: 700 11px "Orbitron"; letter-spacing: .15em; }
   .modes { display: flex; gap: 6px; }
+  .modes[hidden] { display: none; }
   .modes button { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; padding: 6px 8px; border: 1px solid rgba(255,255,255,.12);
     background: rgba(0,0,0,.5); cursor: pointer; color: var(--c-sw); }
   .modes button.on { border-color: currentColor; box-shadow: 0 0 8px currentColor inset; }
@@ -160,11 +161,41 @@
   #boot.gone { opacity: 0; pointer-events: none; }
   #bootlog { width: min(620px, 100%); font-size: clamp(12px, 1.6vw, 16px); line-height: 1.6; white-space: pre-wrap; min-height: 230px; text-shadow: 0 0 6px rgba(var(--c), .6); }
   #bootlog .ok { color: #7dff9a; }
-  #bootgo { margin-top: 26px; font-family: "Orbitron"; letter-spacing: .4em; font-size: 14px; opacity: 0; transition: opacity .4s; text-align: center; }
-  #bootgo.show { opacity: 1; animation: blink 1.4s infinite; }
-  #bootskip { margin-top: 14px; font-size: 12px; color: var(--dim); background: none; border: 0; cursor: pointer; opacity: 0; transition: opacity .4s; }
-  #bootskip.show { opacity: 1; }
+  #bootskip { position: absolute; bottom: calc(22px + var(--safe-b)); font-size: 12px; color: var(--dim); background: none; border: 0; cursor: pointer; }
+  #bootlog:empty { display: none; }
+  /* Fingerabdruck-Scanner */
+  #auth { display: flex; flex-direction: column; align-items: center; gap: 18px; transition: opacity .5s, transform .5s; }
+  #auth.gone { opacity: 0; transform: scale(.92); pointer-events: none; position: absolute; }
+  .auth-title { font-family: "Orbitron"; font-size: 12px; letter-spacing: .4em; color: var(--dim); text-align: center; }
+  #fp { position: relative; width: min(46vw, 220px); aspect-ratio: 1; display: grid; place-items: center; cursor: pointer;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 50%; }
+  #fp .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  #fp .ring-bg { fill: none; stroke: rgba(var(--c), .15); stroke-width: 3; stroke-dasharray: 4 6; }
+  #fp .ring-fg { fill: none; stroke: var(--accent); stroke-width: 5; stroke-dasharray: 578; stroke-dashoffset: 578; filter: drop-shadow(0 0 8px var(--accent)); transition: stroke-dashoffset .12s linear; }
+  #fp .print { width: 52%; stroke: rgba(var(--c), .55); filter: drop-shadow(0 0 4px rgba(var(--c), .6)); transition: stroke .3s; }
+  #fp.hold .print { stroke: var(--accent); }
+  #fp.ok .print { stroke: #fff; filter: drop-shadow(0 0 14px var(--accent)); }
+  #fp .scanline { position: absolute; left: 22%; right: 22%; height: 2px; background: var(--accent); box-shadow: 0 0 12px var(--accent); top: 50%; opacity: 0; }
+  #fp.hold .scanline { opacity: 1; animation: scan 0.9s ease-in-out infinite alternate; }
+  @keyframes scan { from { top: 24%; } to { top: 76%; } }
+  #fp::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; box-shadow: 0 0 40px rgba(var(--c), .25) inset; animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 0 70px rgba(var(--c), .45) inset; } }
+  #authmsg { font-family: "Orbitron"; font-size: 14px; letter-spacing: .35em; color: var(--accent); text-align: center; text-shadow: 0 0 10px rgba(var(--c), .7); min-height: 1.2em; }
+  #authsub { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: .1em; }
 
+  /* Bilder */
+  .imgcard { padding-bottom: 14px; }
+  .imgwrap { position: relative; cursor: zoom-in; margin-top: 4px; border: 1px solid var(--dim); background: #000; }
+  .imgwrap img { width: 100%; max-height: 52vh; object-fit: contain; display: block; }
+  .imgwrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px); }
+  .imgtag { position: absolute; right: 8px; bottom: 8px; font: 11px var(--mono); color: #000; background: var(--accent); padding: 3px 7px; letter-spacing: .1em; }
+  #lightbox { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(20px + var(--safe-t)) 16px calc(20px + var(--safe-b)); }
+  #lightbox.open { display: flex; animation: in .25s ease-out; }
+  #lightbox img { max-width: 100%; max-height: 78vh; object-fit: contain; border: 1px solid var(--accent); box-shadow: 0 0 40px rgba(var(--c), .35); }
+  #lightbox .cap { font: 14px var(--mono); color: var(--accent); text-align: center; max-width: 90vw; }
+  #lightbox .row { display: flex; gap: 10px; }
+  #lightbox a, #lightbox button { font: 700 11px "Orbitron"; letter-spacing: .2em; padding: 11px 16px; border: 1px solid var(--accent); background: transparent; color: var(--accent); text-decoration: none; cursor: pointer; }
+  #lightbox a { background: var(--accent); color: #000; }
   /* Modal */
   .modal { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.85); display: none; place-items: center; padding: 20px; }
   .modal.open { display: grid; }
@@ -185,8 +216,8 @@
     #reactor { width: min(80vw, 36vh); }
     .state { position: static; transform: none; margin-top: 2px; }
     .side.right { grid-row: 3; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
-    .side.right .log-panel { flex: 0 0 auto; }
-    #log { min-height: 0; max-height: none; overflow: visible; }
+    .side.right .log-panel { flex: 1 0 auto; min-height: 34vh; }
+    #log { min-height: 26vh; max-height: 48vh; overflow-y: auto; }
     .card pre { max-height: 24vh; }
     #qrbtn { display: none; }
     .sub, .pill.opt { display: none; }
@@ -208,8 +239,24 @@
 
 <!-- Boot-Sequenz -->
 <div id="boot">
+  <div id="auth">
+    <div class="auth-title">J.A.R.V.I.S. // SICHERHEITSPROTOKOLL</div>
+    <div id="fp" aria-label="Finger auflegen und halten">
+      <svg viewBox="0 0 200 200" class="ring"><circle cx="100" cy="100" r="92" class="ring-bg"/><circle cx="100" cy="100" r="92" class="ring-fg" id="fpring"/></svg>
+      <svg viewBox="0 0 64 64" class="print" fill="none" stroke-linecap="round" stroke-width="2.2">
+        <path d="M18 22c3.5-5 8.6-8 14-8s10.5 3 14 8"/>
+        <path d="M14 30c1-2.4 2.3-4.6 4-6.4"/><path d="M50 30c-1-2.4-2.3-4.6-4-6.4"/>
+        <path d="M22 50c-2.3-4-3.5-8.4-3.5-13 0-7.5 6-13.5 13.5-13.5S45.5 29.5 45.5 37c0 2.5-.3 5-1 7.3"/>
+        <path d="M27.5 54c-2.6-4.8-3.8-10-3.4-15.4.3-4.4 3.6-8 8-8s7.8 3.6 8 8c.3 4.3-.4 8.5-2 12.4"/>
+        <path d="M32 38.5c.3 6.2-.8 12.3-3.4 17.8"/><path d="M36.5 55c1.4-3.6 2.2-7.4 2.3-11.3"/>
+        <path d="M42.8 50.5c-.7 2-1.5 3.9-2.6 5.7"/><path d="M12.5 41c-.3-1.3-.5-2.7-.5-4"/>
+      </svg>
+      <div class="scanline"></div>
+    </div>
+    <div id="authmsg">FINGER AUFLEGEN UND HALTEN</div>
+    <div id="authsub">Biometrische Identifikation erforderlich</div>
+  </div>
   <div id="bootlog"></div>
-  <div id="bootgo">[ ANTIPPEN ZUM AKTIVIEREN ]</div>
   <button id="bootskip">nur ansehen ›</button>
 </div>
 
@@ -276,7 +323,7 @@
         › „Wie wird das Wetter morgen?“<br>
         › „Timer zwölf Minuten Pizza“<br>
         › „Merk dir: Mamas Nummer ist …“<br>
-        › „Matrix-Modus“ / „Alarmstufe Rot“
+        › „Frag Claude, wie …“ / „Setz Milch auf die Einkaufsliste“
       </div>
     </div>
   </aside>
@@ -286,11 +333,18 @@
     <button class="btn ghost" id="mute" hidden>MIKRO AUS</button>
     <button class="btn ghost" id="brief" title="Morgen-Briefing: Termine, Mails, Wetter, Websites, Nachrichten">☀ BRIEFING</button>
     <form class="say" id="say" autocomplete="off">
-      <input id="sayIn" placeholder="> befehl eingeben_" enterkeyhint="send">
+      <textarea id="sayIn" rows="1" placeholder="> befehl eingeben_ (Enter = senden, Shift+Enter = neue Zeile)" enterkeyhint="send"></textarea>
       <button>SENDEN</button>
     </form>
-    <div class="modes" id="modes"></div>
+    <div class="modes" id="modes" hidden></div>
   </footer>
+</div>
+
+<!-- Bild-Vollansicht -->
+<div id="lightbox" role="dialog" aria-label="Bild-Vollansicht">
+  <img id="lbimg" alt="">
+  <div class="cap" id="lbcap"></div>
+  <div class="row"><a id="lbopen" target="_blank" rel="noopener">ÖFFNEN / SPEICHERN</a><button id="lbclose">SCHLIESSEN ✕</button></div>
 </div>
 
 <!-- Handy-Modal -->
@@ -359,14 +413,14 @@ function setTheme(key) {
   document.querySelectorAll("#modes button").forEach((b) => b.classList.toggle("on", b.dataset.k === theme));
   accentRGB = t.c;
 }
-let accentRGB = THEMES.blue.c;
+let accentRGB = THEMES.green.c;
 for (const [k, t] of Object.entries(THEMES)) {
   const b = document.createElement("button");
   b.textContent = t.name; b.dataset.k = k; b.style.setProperty("--c-sw", `rgb(${t.c})`);
   b.onclick = () => setTheme(k);
   $("modes").appendChild(b);
 }
-setTheme(localStorage.getItem("jarvis-theme") || "blue");
+setTheme("green"); // Design fest auf Matrix-Grün (Marcs Wunsch)
 const A = (a) => `rgba(${accentRGB}, ${a})`;
 
 /* ================= Matrix-Regen ================= */
@@ -399,6 +453,9 @@ function drawRain(now) {
 
 /* ================= Boot-Sequenz ================= */
 const BOOT = [
+  ["J.A.R.V.I.S. BIOS v4.20 (C) MARC SYSTEMS", ""],
+  ["CPU: NEURAL CORE x" + (navigator.hardwareConcurrency || 8) + " @ 4.2 GHz", ""],
+  ["@MEM", ""],
   ["> BIOS MK-II ......................... ", "OK"],
   ["> LADE NEURALKERN [CLAUDE] .......... ", "OK"],
   ["> VOX-SYNTHESE [ELEVENLABS] ......... ", "OK"],
@@ -417,23 +474,70 @@ async function runBoot() {
   for (const [txt, ok] of BOOT) {
     const line = document.createElement("div");
     el.appendChild(line);
+    if (txt === "@MEM") { // Speichertest wie beim PC-Start
+      const total = 65536;
+      for (let kb = 0; kb <= total; kb += fast ? 8192 : 2048) { line.textContent = `SPEICHERTEST: ${kb} MB`; await sleep(fast ? 8 : 18); }
+      line.textContent = `SPEICHERTEST: ${total} MB `;
+      const s = document.createElement("span"); s.className = "ok"; s.textContent = "[OK]"; line.appendChild(s);
+      await sleep(80); continue;
+    }
     for (let i = 0; i < txt.length; i += fast ? 6 : 2) { line.textContent = txt.slice(0, i + 2); await sleep(fast ? 2 : 9); }
     line.textContent = txt;
     if (ok) { const s = document.createElement("span"); s.className = "ok"; s.textContent = "[" + ok + "]"; line.appendChild(s); }
-    await sleep(fast ? 20 : 90);
+    await sleep(fast ? 20 : 70);
   }
   sessionStorage.setItem("jarvis-booted", "1");
   bootDone = true;
-  $("bootgo").classList.add("show"); $("bootskip").classList.add("show");
   document.body.classList.add("ready");
 }
-function closeBoot() { $("boot").classList.add("gone"); setTimeout(() => $("boot").remove(), 700); }
-$("boot").onclick = (e) => {
-  if (e.target.id === "bootskip") { closeBoot(); return; }
-  closeBoot(); start();
-};
+function closeBoot() { const b = $("boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 700); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-runBoot();
+
+/* Fingerabdruck: gedrückt halten → Scan → Hochfahren → JARVIS startet */
+const HOLD_MS = 1400;
+let holdStart = 0, holdRaf = 0, authed = false;
+const fp = $("fp"), ring = $("fpring"), RING_LEN = 578;
+function holdTick() {
+  const p = Math.min(1, (performance.now() - holdStart) / HOLD_MS);
+  ring.style.strokeDashoffset = String(RING_LEN * (1 - p));
+  if (p >= 1) return authOk();
+  holdRaf = requestAnimationFrame(holdTick);
+}
+function holdBegin(e) {
+  if (authed) return;
+  e?.preventDefault?.();
+  wakeAudio(); powerUp();                       // Audio im Moment der Berührung freischalten (iOS)
+  navigator.mediaDevices?.getUserMedia?.({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
+  holdStart = performance.now(); fp.classList.add("hold");
+  $("authmsg").textContent = "SCANNE …"; $("authsub").textContent = "Finger nicht loslassen";
+  holdRaf = requestAnimationFrame(holdTick);
+}
+function holdEnd() {
+  if (authed || !holdStart) return;
+  cancelAnimationFrame(holdRaf); holdStart = 0; fp.classList.remove("hold");
+  ring.style.strokeDashoffset = String(RING_LEN);
+  $("authmsg").textContent = "SCAN ABGEBROCHEN"; $("authsub").textContent = "Finger auflegen und halten";
+  setTimeout(() => { if (!authed) $("authmsg").textContent = "FINGER AUFLEGEN UND HALTEN"; }, 1200);
+}
+async function authOk() {
+  authed = true; fp.classList.remove("hold"); fp.classList.add("ok");
+  if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  beep([0, 0.12]);
+  $("authmsg").textContent = "IDENTITÄT BESTÄTIGT"; $("authsub").textContent = "Willkommen zurück, Marc.";
+  await sleep(900);
+  $("auth").classList.add("gone");
+  await runBoot();
+  await sleep(350);
+  closeBoot();
+  start();
+}
+fp.addEventListener("pointerdown", holdBegin);
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => fp.addEventListener(ev, holdEnd));
+fp.addEventListener("contextmenu", (e) => e.preventDefault());
+$("bootskip").onclick = () => { authed = true; closeBoot(); document.body.classList.add("ready"); bootDone = true; };
+// Am Rechner: Leertaste gedrückt halten = Finger auflegen
+addEventListener("keydown", (e) => { if (e.code === "Space" && $("boot") && !authed && !e.repeat) { e.preventDefault(); holdBegin(); } });
+addEventListener("keyup", (e) => { if (e.code === "Space" && $("boot") && !authed) holdEnd(); });
 $("build").textContent = new Date().toISOString().slice(2, 10).replace(/-/g, "") + "." + (Math.random() * 4096 | 0).toString(16).toUpperCase();
 
 /* ================= Uhr & Diagnose ================= */
@@ -594,12 +698,17 @@ const clientTools = {
     let u; try { u = new URL(url); } catch { return "Ungültige Bild-URL."; }
     if (u.protocol !== "https:") return "Nur https-Bilder.";
     const c = card(caption || "Bild", "", { href: u.href, label: "ÖFFNEN / SPEICHERN ›" });
-    const img = document.createElement("img");
-    img.src = u.href; img.alt = caption; img.style.cssText = "width:100%;display:block;margin-top:4px;border:1px solid var(--faint)";
-    c.querySelector("pre").replaceWith(img);
+    c.classList.add("imgcard");
+    const fig = document.createElement("div"); fig.className = "imgwrap";
+    const img = document.createElement("img"); img.src = u.href; img.alt = caption || "Bild"; img.loading = "eager";
+    const tag = document.createElement("span"); tag.className = "imgtag"; tag.textContent = "⤢ VOLLBILD";
+    fig.append(img, tag); fig.onclick = () => openLightbox(u.href, caption);
+    c.querySelector("pre").replaceWith(fig);
+    log("sys", "BILD EMPFANGEN");
+    openLightbox(u.href, caption); // neue Bilder direkt groß zeigen
     return "Angezeigt.";
   },
-  set_theme: ({ color }) => { setTheme(color); log("sys", `MODUS ${THEMES[color]?.name || color}`); return "Modus gesetzt."; },
+  set_theme: () => "Das Design ist fest auf Matrix-Grün eingestellt.",
 
   send_message: ({ channel, to = "", subject = "", text = "" }) => {
     const e = encodeURIComponent, num = to.replace(/[^\d+]/g, "");
@@ -740,16 +849,36 @@ $("mute").onclick = () => {
 $("say").onsubmit = async (e) => {
   e.preventDefault();
   const t = $("sayIn").value.trim(); if (!t) return;
-  $("sayIn").value = "";
+  $("sayIn").value = ""; growInput();
   if (!conv) { await start({ allowText: true }); await sleep(700); }
   if (conv) { conv.sendUserMessage(t); log("user", t); }
 };
+/* Eingabefeld wächst mit; Enter sendet, Shift+Enter = neue Zeile */
+function growInput() { const el = $("sayIn"); el.style.height = "auto"; el.style.height = Math.min(160, el.scrollHeight + 2) + "px"; }
+$("sayIn").addEventListener("input", growInput);
+if (touch) $("sayIn").placeholder = "> befehl eingeben_";
+$("sayIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("say").requestSubmit(); } });
+
+/* Auto-Scroll: neue Nachrichten und Karten sind immer sichtbar */
+const scrollLog = () => { const l = $("log"); l.scrollTop = l.scrollHeight; const side = document.querySelector(".side.right"); if (side && side.scrollHeight > side.clientHeight) side.scrollTop = side.scrollHeight; };
+new MutationObserver(scrollLog).observe($("log"), { childList: true, subtree: true, characterData: true });
+new MutationObserver((m) => { if (m.some((x) => x.addedNodes.length)) { const side = document.querySelector(".side.right"); if (side) side.scrollTop = 0; } }).observe($("cards"), { childList: true });
 addEventListener("keydown", (e) => {
   if (e.code === "Space" && document.activeElement !== $("sayIn") && bootDone) {
     e.preventDefault(); if ($("boot")) closeBoot(); conv ? stop() : start();
   }
   if (e.key === "Escape") $("qrmodal").classList.remove("open");
 });
+
+
+/* Bild-Vollansicht */
+function openLightbox(src, cap = "") {
+  $("lbimg").src = src; $("lbcap").textContent = cap; $("lbopen").href = src;
+  $("lightbox").classList.add("open");
+}
+$("lbclose").onclick = () => $("lightbox").classList.remove("open");
+$("lightbox").onclick = (e) => { if (e.target.id === "lightbox") $("lightbox").classList.remove("open"); };
+addEventListener("keydown", (e) => { if (e.key === "Escape") $("lightbox").classList.remove("open"); });
 
 /* ================= QR / Handy ================= */
 $("qrbtn").onclick = async () => {
