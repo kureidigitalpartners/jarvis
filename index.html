@@ -210,6 +210,82 @@
   .modal b { color: var(--accent); font-weight: 600; }
   .modal .url { font-family: var(--mono); font-size: 13px; color: var(--accent); word-break: break-all; text-align: center; }
 
+
+  /* ===== Navigation & Ansichten ===== */
+  header { flex-wrap: wrap; }
+  #app > * { min-width: 0; }
+  .nav { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; justify-content: center; overflow-x: auto; scrollbar-width: none; }
+  .nav button { font: 700 11px "Orbitron"; letter-spacing: .18em; color: var(--dim); background: rgba(0,0,0,.5); border: 1px solid var(--faint); padding: 9px 14px; cursor: pointer; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: .2s; }
+  .nav button:hover { color: var(--accent); border-color: var(--dim); }
+  .nav button.on { color: #000; background: var(--accent); box-shadow: 0 0 18px rgba(var(--c), .5); }
+  .view { display: none; grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow: auto; animation: in .3s ease-out; }
+  body[data-view="kalender"] #v-kalender, body[data-view="listen"] #v-listen, body[data-view="galerie"] #v-galerie, body[data-view="agents"] #v-agents { display: block; }
+  body:not([data-view="hud"]) .side.left, body:not([data-view="hud"]) .core, body:not([data-view="hud"]) .side.right { display: none !important; }
+  body[data-view="agents"] #v-agents { display: grid; grid-template-columns: 1fr auto; gap: 12px; overflow: hidden; }
+  .v-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .v-head h2 { font: 900 18px "Orbitron"; letter-spacing: .4em; color: var(--accent); text-shadow: 0 0 12px rgba(var(--c), .6); }
+  .v-sub { font: 12px var(--mono); color: var(--dim); }
+  .v-tools { display: flex; gap: 6px; align-items: center; }
+  .v-tools button, .v-tools input, .cal-side input, .cal-side select, .list .add input { font: 13px var(--mono); background: rgba(0,0,0,.6); color: var(--text); border: 1px solid var(--faint); padding: 8px 10px; }
+  .v-tools button, .list button, .cal-side button { cursor: pointer; color: var(--accent); }
+  .v-empty { max-width: 640px; margin: 8vh auto; text-align: center; font-size: 16px; line-height: 1.6; }
+  .v-empty h2 { font: 700 16px "Orbitron"; letter-spacing: .3em; color: var(--accent); margin-bottom: 12px; }
+  .v-empty ol { text-align: left; margin: 12px auto; max-width: 520px; } .v-empty code { font-family: var(--mono); color: var(--accent); }
+  /* Kalender */
+  .cal-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 12px; height: calc(100% - 52px); min-height: 0; }
+  .cal-grid { display: grid; grid-template-columns: 54px repeat(7, minmax(110px, 1fr)); overflow: auto; border: 1px solid var(--faint); background: rgba(0,0,0,.45); }
+  .cal-grid .hours { font: 11px var(--mono); color: var(--dim); text-align: right; padding-right: 6px; }
+  .cal-grid .hours > div:not(.dh):not(.allday) { border-top: 1px solid rgba(var(--c), .06); }
+  .day { border-left: 1px solid var(--faint); position: relative; }
+  .day.today { background: rgba(var(--c), .05); }
+  .dh { position: sticky; top: 0; z-index: 2; height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 12px var(--mono); color: var(--dim); background: #000; border-bottom: 1px solid var(--faint); }
+  .day.today .dh { color: #000; background: var(--accent); }
+  .allday { min-height: 22px; border-bottom: 1px solid var(--faint); padding: 2px; }
+  .ev-all { font: 11px var(--mono); background: rgba(var(--c2), .25); padding: 2px 4px; margin-bottom: 2px; }
+  .slots { position: relative; background-image: linear-gradient(rgba(var(--c), .06) 1px, transparent 1px); background-size: 100% 44px; }
+  .ev { position: absolute; left: 3px; right: 3px; padding: 3px 6px; font-size: 13px; line-height: 1.2; overflow: hidden; border-left: 3px solid; cursor: default; }
+  .ev.jarvis { background: rgba(0,255,110,.16); border-color: #00ff6e; cursor: pointer; } .ev.teams { background: rgba(120,130,255,.2); border-color: #7b83ff; }
+  .ev small { display: block; color: var(--dim); font-size: 11px; }
+  .now-line { position: absolute; left: 0; right: 0; height: 2px; background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; z-index: 1; }
+  .cal-side form { display: grid; gap: 6px; } .cal-side .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cal-side button { padding: 10px; background: var(--accent); color: #000; border: 0; font: 700 11px "Orbitron"; letter-spacing: .2em; }
+  .upcoming div { font-size: 14px; padding: 4px 0; border-bottom: 1px solid rgba(var(--c), .08); } .upcoming b { color: var(--accent); font-family: var(--mono); font-weight: 400; }
+  .sources { font: 12px var(--mono); } .src.jarvis { color: #00ff6e; } .src.teams { color: #7b83ff; }
+  .sub-link { display: block; margin-top: 12px; font: 12px var(--mono); color: var(--accent); }
+  /* Listen */
+  .lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .list .items { display: grid; gap: 4px; margin-bottom: 8px; }
+  .it { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 16px; padding: 4px 2px; border-bottom: 1px solid rgba(var(--c), .07); }
+  .it input { accent-color: var(--accent); width: 18px; height: 18px; } .it.done span { text-decoration: line-through; opacity: .45; }
+  .it .del { background: none; border: 0; color: var(--dim); cursor: pointer; opacity: 0; } .it:hover .del { opacity: 1; }
+  .list .add { display: flex; } .list .add input { flex: 1; min-width: 0; } .list .add button, .list .clear { border: 1px solid var(--faint); background: rgba(var(--c), .1); padding: 0 12px; }
+  .list .clear { margin-top: 6px; padding: 6px 10px; font: 11px var(--mono); }
+  /* Galerie */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .gallery figure { border: 1px solid var(--faint); background: #000; cursor: zoom-in; position: relative; overflow: hidden; }
+  .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; transition: transform .4s; } .gallery figure:hover img { transform: scale(1.05); }
+  .gallery figcaption { font: 11px var(--mono); color: var(--dim); padding: 6px; }
+  /* Agents-Büro */
+  .office-wrap { position: relative; min-height: 0; min-width: 0; overflow: hidden; border: 1px solid var(--dim); box-shadow: 0 0 30px rgba(var(--c), .15) inset; }
+  .office-canvas { width: 100%; height: 100%; max-width: 100%; display: block; cursor: pointer; }
+  .office-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .bubble { position: absolute; transform: translate(-50%, -100%); max-width: 230px; background: rgba(0,0,0,.88); border: 1px solid; color: #fff; font: 12.5px/1.35 "Rajdhani", sans-serif; padding: 6px 9px; border-radius: 10px; animation: pop .25s ease-out; }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: inherit; border-right: inherit; border-bottom: inherit; transform: translateX(-50%) rotate(45deg); }
+  @keyframes pop { from { transform: translate(-50%, -90%) scale(.7); opacity: 0; } }
+  .office-legend { position: absolute; left: 10px; bottom: 8px; font: 11px var(--mono); color: var(--dim); background: rgba(0,0,0,.6); padding: 4px 8px; }
+  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; animation: blink 1.2s infinite; vertical-align: middle; }
+  .agent-panel { width: 340px; border: 1px solid var(--dim); background: rgba(0,0,0,.75); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; position: relative; }
+  .agent-panel[hidden] { display: none; }
+  .ap-close { position: absolute; right: 8px; top: 8px; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 16px; }
+  .ap-head { display: flex; gap: 12px; align-items: center; } .ap-avatar { width: 72px; height: 72px; border: 1px solid var(--faint); background: #03150a; }
+  .ap-name { font: 900 18px "Orbitron"; letter-spacing: .2em; } .ap-role { font-size: 14px; opacity: .8; } .ap-status { font: 12px var(--mono); color: var(--accent); margin-top: 2px; }
+  .ap-quick { display: flex; flex-wrap: wrap; gap: 6px; } .ap-quick button { font: 12px var(--mono); padding: 6px 9px; background: rgba(var(--c), .1); color: var(--accent); border: 1px solid var(--faint); cursor: pointer; }
+  .ap-log { flex: 1; overflow: auto; min-height: 80px; display: flex; flex-direction: column; gap: 8px; }
+  .ap-item { font-size: 14px; border-left: 2px solid var(--faint); padding-left: 8px; white-space: pre-wrap; } .ap-item span { font: 11px var(--mono); color: var(--dim); } .ap-item small { color: var(--dim); }
+  .ap-item.ap-new { border-color: var(--accent); }
+  .ap-form { display: flex; } .ap-form textarea { flex: 1; resize: none; background: rgba(0,0,0,.6); color: var(--text); border: 1px solid var(--faint); font: 14px var(--mono); padding: 8px; }
+  .ap-form button { background: var(--accent); border: 0; padding: 0 12px; font: 700 10px "Orbitron"; letter-spacing: .15em; cursor: pointer; }
+
   /* Mobil */
   @media (max-width: 960px) {
     #app { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding-left: 12px; padding-right: 12px; }
@@ -222,6 +298,18 @@
     #log { min-height: 26vh; max-height: 48vh; overflow-y: auto; }
     .card pre { max-height: 24vh; }
     #qrbtn { display: none; }
+    .nav { order: 3; flex: 1 1 100%; justify-content: flex-start; }
+    .nav button { padding: 8px 10px; font-size: 10px; letter-spacing: .12em; }
+    .view { grid-row: 2 / 4; }
+    body:not([data-view="hud"]) #app { grid-template-rows: auto minmax(0, 1fr) auto; }
+    .cal-wrap { grid-template-columns: 1fr; height: auto; } .cal-grid { max-height: 60vh; grid-template-columns: 44px repeat(7, 120px); }
+    body[data-view="agents"] #v-agents { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; }
+    .agent-panel { width: auto; max-height: 45vh; }
+    footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    footer .btn { padding: 12px 6px; font-size: 10px; letter-spacing: .14em; }
+    footer #mute:not([hidden]) ~ #wake { display: none; }
+    footer form.say { grid-column: 1 / -1; }
+
     .sub, .pill.opt { display: none; }
     .mini-clock { display: inline; }
     .logo { font-size: 17px; letter-spacing: .4em; }
@@ -268,6 +356,9 @@
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
       <div class="sub">NEURAL INTERFACE // MK-II // BUILD <span id="build"></span></div>
     </div>
+    <nav class="nav" aria-label="Bereiche">
+      <button data-v="hud" class="on">◉ HUD</button><button data-v="kalender">▦ KALENDER</button><button data-v="listen">☑ LISTEN</button><button data-v="galerie">▣ GALERIE</button><button data-v="agents">☺ AGENTS</button>
+    </nav>
     <div class="hdr-r">
       <span class="mini-clock" id="mclock">--:--</span>
       <span class="pill opt" id="net"><span class="dot on"></span>NETZ</span>
@@ -318,17 +409,18 @@
       <h3><span>DATENSTROM</span><span class="tag">0x7F3A</span></h3>
       <div id="hex"></div>
     </div>
-    <div class="panel hint-panel">
-      <h3><span>BEFEHLE</span><span class="tag">?</span></h3>
-      <div style="font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--text);opacity:.8">
-        › „Schreib Lisa per WhatsApp, dass ich später komme“<br>
-        › „Wie wird das Wetter morgen?“<br>
-        › „Timer zwölf Minuten Pizza“<br>
-        › „Merk dir: Mamas Nummer ist …“<br>
-        › „Frag Claude, wie …“ / „Setz Milch auf die Einkaufsliste“
+    <div class="panel hint-panel" id="agenda">
+      <h3><span>AGENDA</span><span class="tag" id="agendaTag">–</span></h3>
+      <div id="agendaBody" style="font-family:var(--mono);font-size:12.5px;line-height:1.6">
+        › „Jarvis, trag mir Freitag 10 Uhr Zahnarzt ein“<br>› „Setz Milch auf die Einkaufsliste“<br>› „Frag Claude, wie …“<br>› Oben auf <b>AGENTS</b> klicken für das Büro
       </div>
     </div>
   </aside>
+
+  <section class="view" id="v-kalender"></section>
+  <section class="view" id="v-listen"></section>
+  <section class="view" id="v-galerie"></section>
+  <section class="view" id="v-agents"></section>
 
   <footer>
     <button class="btn" id="toggle">AKTIVIEREN</button>
@@ -370,6 +462,7 @@
 
 <script type="module">
 import { Conversation } from "https://esm.sh/@elevenlabs/client@1.38.0";
+import { initViews } from "./views.js";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -708,6 +801,7 @@ const clientTools = {
     fig.append(img, tag); fig.onclick = () => openLightbox(u.href, caption);
     c.querySelector("pre").replaceWith(fig);
     log("sys", "BILD EMPFANGEN");
+    window.JARVIS_API?.addToGallery?.(u.href, caption);
     openLightbox(u.href, caption); // neue Bilder direkt groß zeigen
     return "Angezeigt.";
   },
@@ -1076,6 +1170,32 @@ function frame(now) {
 requestAnimationFrame(frame);
 setStatus("idle");
 log("sys", "J.A.R.V.I.S. ONLINE. WARTE AUF BEFEHL.");
+
+
+/* ================= Ansichten (Kalender, Listen, Galerie, Agents) ================= */
+async function sendToJarvis(text) {
+  if (!conv) { await start({ allowText: true }); await sleep(900); }
+  if (conv) { conv.sendUserMessage(text); log("user", text); }
+}
+function renderAgenda(st) {
+  const body = $("agendaBody"); if (!body || !st) return;
+  const now = st.now || "";
+  const next = (st.events || []).filter((e) => e.end >= now).slice(0, 4);
+  const todo = ((st.lists || {}).todo || []).filter((x) => !x.done).slice(0, 4);
+  const down = Object.entries(st.sites || {}).filter(([, up]) => !up).map(([d]) => d);
+  $("agendaTag").textContent = `${next.length} TERMINE · ${todo.length} TO-DO`;
+  const fmt = (e) => { const d = new Date(e.start + ":00"); const today = e.start.slice(0, 10) === now.slice(0, 10); return `${today ? "HEUTE" : d.toLocaleDateString("de-DE", { weekday: "short" }).toUpperCase()} ${e.allDay ? "" : e.start.slice(11, 16)}`; };
+  body.innerHTML =
+    (next.length ? next.map((e) => `<div>▸ <span style="color:var(--accent)">${fmt(e)}</span> ${esc(e.subject)}</div>`).join("") : `<div style="opacity:.6">Keine Termine.</div>`) +
+    `<div style="margin-top:6px;border-top:1px solid var(--faint);padding-top:6px"></div>` +
+    (todo.length ? todo.map((x) => `<div>☐ ${esc(x.t)}</div>`).join("") : `<div style="opacity:.6">Keine offenen To-dos.</div>`) +
+    (down.length ? `<div style="color:#ff4d4d;margin-top:6px">⚠ ${down.join(", ")} offline</div>` : "") +
+    `<div style="margin-top:6px;opacity:.7">MAC ${st.mac?.online ? "● ONLINE" : "○ OFFLINE"}</div>`;
+  $("memcount").textContent = `${st.memoryCount ?? 0} EINTRÄGE`;
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+window.JARVIS_API = { log, card, openLightbox, sendToJarvis, onState: renderAgenda };
+initViews(window.JARVIS_API);
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
