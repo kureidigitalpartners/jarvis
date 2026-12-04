@@ -81,3 +81,26 @@ body[data-view="agents"] #v-agents.mk3{display:grid;grid-template-columns:minmax
 @media(max-width:960px){body[data-view="agents"] #v-agents.mk3{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:10px;overflow:auto;align-content:start}.mk3 .mk-main{grid-column:1;grid-row:1}.mk3 .mk-detail{grid-column:1;grid-row:2;scroll-margin-top:10px}.mk3 .mk-rail{grid-column:1;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr))}.mk3 .mk-roster{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mk3 .mk-agent,.mk3 .mk-agent:nth-child(n+7){grid-column:span 1;min-height:125px;padding:6px 4px;background:#062017aa;border-color:#1c523d}.mk3 .mk-agent[data-agent="jarvis"] .mk-art,.mk3 .mk-agent:nth-child(n+7) .mk-art,.mk3 .mk-art{width:clamp(74px,18vw,112px)}.mk3 .mk-name{font-size:11px}.mk3 .mk-banner h2{font-size:15px}.mk3 .mk-agent[aria-pressed="true"]{border-color:var(--agent)}.mk3 .mk-quick .mk-btn,.mk3 .mk-command .mk-btn{min-height:44px}.mk3 .mk-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.mk3 .mk-stage{padding:10px 8px}.mk3 .mk-textbutton{min-height:44px}}
 @media(max-width:430px){.mk3 .mk-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.mk3 .mk-agent,.mk3 .mk-agent:nth-child(n+7){min-height:140px}.mk3 .mk-art,.mk3 .mk-agent[data-agent="jarvis"] .mk-art,.mk3 .mk-agent:nth-child(n+7) .mk-art{width:94px}.mk3 .mk-ops,.mk3 .mk-rail{grid-template-columns:1fr}.mk3 .mk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mk3 .mk-stage-head{flex-wrap:wrap}.mk3 .mk-profile-name{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.mk3 *{animation:none!important;transition:none!important}}
+
+.mk3 .mk-agent-work{color:#8feaff;font-size:11px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.mk3 .mk-agent-work[hidden],.mk3 .mk-team-result[hidden]{display:none}
+.mk3 .mk-agent[data-busy="true"]{border-color:#67dcff;background:#0a3036a0}
+.mk3 .mk-agent[data-busy="true"] .mk-art{animation:mk-work 1.8s ease-in-out infinite}
+@keyframes mk-work{50%{transform:translateY(-3px);filter:drop-shadow(0 0 12px #63dfff)}}
+.mk3 .mk-team-buttons{display:flex;flex-wrap:wrap;gap:8px}.mk3 .mk-team-buttons button{flex:1}
+.mk3 .mk-consent{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#c5e1d4;line-height:1.35}
+.mk3 .mk-consent input{accent-color:#00f7a4;width:19px;height:19px;flex:none}
+.mk3 .mk-flow{margin-top:12px;display:grid;gap:8px;min-width:0}
+.mk3 .mk-flow-head,.mk3 .mk-step-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#9bffd2;font-size:14px}
+.mk3 .mk-flow-task,.mk3 .mk-result-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.mk3 .mk-step{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;border:1px solid #246f54;border-radius:6px;padding:8px;background:#05170f}
+.mk3 .mk-step[data-phase="running"]{border-color:#72e6ff;background:#073139;box-shadow:0 0 10px #72e6ff35}
+.mk3 .mk-step[data-phase="error"]{border-color:#ef7676}.mk3 .mk-step[data-phase="queued"]{opacity:.72}
+.mk3 .mk-step-no{border-radius:50%;width:26px;height:26px;display:grid;place-items:center;background:#153d2b;color:#9bffd2;font-weight:700}
+.mk3 .mk-step-body{min-width:0;display:grid;gap:4px}.mk3 .mk-step-body strong{font-size:14px}
+.mk3 .mk-step details{font-size:13px}.mk3 .mk-step summary{cursor:pointer;color:#a6e9cc;padding:5px 0}
+.mk3 .mk-step pre{font:13px/1.45 "Rajdhani",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto}
+.mk3 .mk-team-result{margin-top:12px;border-top:1px solid #246f54;padding-top:12px}
+.mk3 .mk-current-active{font-size:13px;border:1px solid #438fa2;border-radius:6px;background:#082a32;padding:8px;overflow-wrap:anywhere;color:#b8f5ff}
+@media(max-width:960px){.mk3 .mk-mission{order:0}.mk3 .mk-step{padding:10px}.mk3 .mk-team-buttons button{min-height:44px}.mk3 .mk-flow-task{font-size:16px}.mk3 .mk-consent{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.mk3 .mk-agent[data-busy="true"] .mk-art{animation:none}}
