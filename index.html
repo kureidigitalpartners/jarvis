@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S.</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,6 +319,8 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
+<link rel="stylesheet" href="agents-art.css">
+<link rel="stylesheet" href="agents-mk3.css">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -1175,7 +1177,8 @@ log("sys", "J.A.R.V.I.S. ONLINE. WARTE AUF BEFEHL.");
 /* ================= Ansichten (Kalender, Listen, Galerie, Agents) ================= */
 async function sendToJarvis(text) {
   if (!conv) { await start({ allowText: true }); await sleep(900); }
-  if (conv) { conv.sendUserMessage(text); log("user", text); }
+  if (!conv) throw new Error("JARVIS konnte nicht verbunden werden.");
+  conv.sendUserMessage(text); log("user", text);
 }
 function renderAgenda(st) {
   const body = $("agendaBody"); if (!body || !st) return;
