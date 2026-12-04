@@ -1,4 +1,4 @@
-import { createWorkflow, executeWorkflow, suggestContext } from "./collaboration.js";
+import { createWorkflow, executeWorkflow, suggestContext } from "./collaboration.js?v=mk3-r2";
 // J.A.R.V.I.S. MK III: agent command centre, using the existing authenticated bridge.
 export const AGENTS = [
   {id:"claude",name:"CLAUDE",role:"Analyse & Schreiben",color:"#ffba61",sprite:1,tags:["Analyse","Strategie","Text"]},
