@@ -1,4 +1,4 @@
-const RELEASE = "mk3.1";
+const RELEASE = "mk3.2";
 const BASE = new URL(self.registration.scope);
 const scopeCache = `jarvis-shell:${BASE.pathname}:`;
 const CACHE = scopeCache + RELEASE;
