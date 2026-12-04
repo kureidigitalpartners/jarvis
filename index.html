@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>J.A.R.V.I.S.</title>
+<title>J.A.R.V.I.S. MK III</title>
+<meta name="jarvis-release" content="mk3.1">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.1">
+<link rel="icon" href="icon.svg?v=mk3.1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -67,6 +68,7 @@
   @keyframes g2 { 0%, 88%, 100% { transform: none; } 89% { transform: translate(3px, 0); } 91% { transform: translate(-2px, 1px); } }
   .sub { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .15em; margin-top: 3px; }
   .hdr-r { display: flex; gap: 10px; align-items: center; }
+  #app-update[hidden] { display: none; }
   .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid var(--faint);
     font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--text); background: rgba(0,0,0,.4); }
   .pill.btnish { cursor: pointer; color: var(--accent); }
@@ -221,7 +223,6 @@
   .view { display: none; grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow: auto; animation: in .3s ease-out; }
   body[data-view="kalender"] #v-kalender, body[data-view="listen"] #v-listen, body[data-view="galerie"] #v-galerie, body[data-view="agents"] #v-agents { display: block; }
   body:not([data-view="hud"]) .side.left, body:not([data-view="hud"]) .core, body:not([data-view="hud"]) .side.right { display: none !important; }
-  body[data-view="agents"] #v-agents { display: grid; grid-template-columns: 1fr auto; gap: 12px; overflow: hidden; }
   .v-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .v-head h2 { font: 900 18px "Orbitron"; letter-spacing: .4em; color: var(--accent); text-shadow: 0 0 12px rgba(var(--c), .6); }
   .v-sub { font: 12px var(--mono); color: var(--dim); }
@@ -265,27 +266,6 @@
   .gallery figure { border: 1px solid var(--faint); background: #000; cursor: zoom-in; position: relative; overflow: hidden; }
   .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; transition: transform .4s; } .gallery figure:hover img { transform: scale(1.05); }
   .gallery figcaption { font: 11px var(--mono); color: var(--dim); padding: 6px; }
-  /* Agents-Büro */
-  .office-wrap { position: relative; min-height: 0; min-width: 0; overflow: hidden; border: 1px solid var(--dim); box-shadow: 0 0 30px rgba(var(--c), .15) inset; }
-  .office-canvas { width: 100%; height: 100%; max-width: 100%; display: block; cursor: pointer; }
-  .office-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .bubble { position: absolute; transform: translate(-50%, -100%); max-width: 230px; background: rgba(0,0,0,.88); border: 1px solid; color: #fff; font: 12.5px/1.35 "Rajdhani", sans-serif; padding: 6px 9px; border-radius: 10px; animation: pop .25s ease-out; }
-  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: inherit; border-right: inherit; border-bottom: inherit; transform: translateX(-50%) rotate(45deg); }
-  @keyframes pop { from { transform: translate(-50%, -90%) scale(.7); opacity: 0; } }
-  .office-legend { position: absolute; left: 10px; bottom: 8px; font: 11px var(--mono); color: var(--dim); background: rgba(0,0,0,.6); padding: 4px 8px; }
-  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; animation: blink 1.2s infinite; vertical-align: middle; }
-  .agent-panel { width: 340px; border: 1px solid var(--dim); background: rgba(0,0,0,.75); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; position: relative; }
-  .agent-panel[hidden] { display: none; }
-  .ap-close { position: absolute; right: 8px; top: 8px; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 16px; }
-  .ap-head { display: flex; gap: 12px; align-items: center; } .ap-avatar { width: 72px; height: 72px; border: 1px solid var(--faint); background: #03150a; }
-  .ap-name { font: 900 18px "Orbitron"; letter-spacing: .2em; } .ap-role { font-size: 14px; opacity: .8; } .ap-status { font: 12px var(--mono); color: var(--accent); margin-top: 2px; }
-  .ap-quick { display: flex; flex-wrap: wrap; gap: 6px; } .ap-quick button { font: 12px var(--mono); padding: 6px 9px; background: rgba(var(--c), .1); color: var(--accent); border: 1px solid var(--faint); cursor: pointer; }
-  .ap-log { flex: 1; overflow: auto; min-height: 80px; display: flex; flex-direction: column; gap: 8px; }
-  .ap-item { font-size: 14px; border-left: 2px solid var(--faint); padding-left: 8px; white-space: pre-wrap; } .ap-item span { font: 11px var(--mono); color: var(--dim); } .ap-item small { color: var(--dim); }
-  .ap-item.ap-new { border-color: var(--accent); }
-  .ap-form { display: flex; } .ap-form textarea { flex: 1; resize: none; background: rgba(0,0,0,.6); color: var(--text); border: 1px solid var(--faint); font: 14px var(--mono); padding: 8px; }
-  .ap-form button { background: var(--accent); border: 0; padding: 0 12px; font: 700 10px "Orbitron"; letter-spacing: .15em; cursor: pointer; }
-
   /* Mobil */
   @media (max-width: 960px) {
     #app { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding-left: 12px; padding-right: 12px; }
@@ -303,8 +283,6 @@
     .view { grid-row: 2 / 4; }
     body:not([data-view="hud"]) #app { grid-template-rows: auto minmax(0, 1fr) auto; }
     .cal-wrap { grid-template-columns: 1fr; height: auto; } .cal-grid { max-height: 60vh; grid-template-columns: 44px repeat(7, 120px); }
-    body[data-view="agents"] #v-agents { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; }
-    .agent-panel { width: auto; max-height: 45vh; }
     footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     footer .btn { padding: 12px 6px; font-size: 10px; letter-spacing: .14em; }
     footer #mute:not([hidden]) ~ #wake { display: none; }
@@ -319,8 +297,8 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
-<link rel="stylesheet" href="agents-art.css">
-<link rel="stylesheet" href="agents-mk3.css">
+<link rel="stylesheet" href="agents-art.css?v=mk3.1">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.1">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -356,12 +334,13 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">NEURAL INTERFACE // MK-II // BUILD <span id="build"></span></div>
+      <div class="sub">MK III <span id="build">mk3.1</span></div>
     </div>
     <nav class="nav" aria-label="Bereiche">
-      <button data-v="hud" class="on">◉ HUD</button><button data-v="kalender">▦ KALENDER</button><button data-v="listen">☑ LISTEN</button><button data-v="galerie">▣ GALERIE</button><button data-v="agents">☺ AGENTS</button>
+      <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button>
     </nav>
     <div class="hdr-r">
+      <button class="pill btnish" id="app-update" type="button" hidden>Update laden</button>
       <span class="mini-clock" id="mclock">--:--</span>
       <span class="pill opt" id="net"><span class="dot on"></span>NETZ</span>
       <span class="pill btnish" id="qrbtn" title="Auf dem Handy öffnen">⧉ HANDY</span>
@@ -463,8 +442,8 @@
 </div>
 
 <script type="module">
-import { Conversation } from "https://esm.sh/@elevenlabs/client@1.38.0";
-import { initViews } from "./views.js";
+import { initViews } from "./views.js?v=mk3.1";
+import { enableUpdates } from "./updates.js?v=mk3.1";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -554,7 +533,7 @@ const BOOT = [
   ["J.A.R.V.I.S. BIOS v4.20 (C) MARC SYSTEMS", ""],
   ["CPU: NEURAL CORE x" + (navigator.hardwareConcurrency || 8) + " @ 4.2 GHz", ""],
   ["@MEM", ""],
-  ["> BIOS MK-II ......................... ", "OK"],
+  ["> BIOS MK III ......................... ", "OK"],
   ["> LADE NEURALKERN [CLAUDE] .......... ", "OK"],
   ["> VOX-SYNTHESE [ELEVENLABS] ......... ", "OK"],
   ["> AUDIO-SUBSYSTEM ................... ", "OK"],
@@ -632,11 +611,11 @@ async function authOk() {
 fp.addEventListener("pointerdown", holdBegin);
 ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => fp.addEventListener(ev, holdEnd));
 fp.addEventListener("contextmenu", (e) => e.preventDefault());
-$("bootskip").onclick = () => { authed = true; closeBoot(); document.body.classList.add("ready"); bootDone = true; };
+function enterWithoutVoice() { authed = true; closeBoot(); document.body.classList.add("ready"); bootDone = true; }
+$("bootskip").onclick = enterWithoutVoice;
 // Am Rechner: Leertaste gedrückt halten = Finger auflegen
 addEventListener("keydown", (e) => { if (e.code === "Space" && $("boot") && !authed && !e.repeat) { e.preventDefault(); holdBegin(); } });
 addEventListener("keyup", (e) => { if (e.code === "Space" && $("boot") && !authed) holdEnd(); });
-$("build").textContent = new Date().toISOString().slice(2, 10).replace(/-/g, "") + "." + (Math.random() * 4096 | 0).toString(16).toUpperCase();
 
 /* ================= Uhr & Diagnose ================= */
 const DAYS = ["SONNTAG", "MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG"];
@@ -867,6 +846,7 @@ const LABELS = {
 };
 function setStatus(s) {
   status = s;
+  document.body.dataset.voice = s;
   let [a, b] = LABELS[s];
   const live = s === "listening" || s === "speaking";
   if (live && textMode) { a = "TEXTMODUS"; b = "Kein Mikrofon – unten tippen"; }
@@ -899,6 +879,7 @@ async function start({ allowText = false } = {}) {
     textMode = true; log("sys", "KEIN MIKROFON – TEXTMODUS");
   }
   try {
+    const { Conversation } = await import("https://esm.sh/@elevenlabs/client@1.38.0");
     conv = await Conversation.startSession({
       agentId: AGENT_ID,
       // WebSocket statt WebRTC: nur so greift die Domain-Freigabe des Agenten
@@ -1004,7 +985,8 @@ const scrollLog = () => { const l = $("log"); l.scrollTop = l.scrollHeight; cons
 new MutationObserver(scrollLog).observe($("log"), { childList: true, subtree: true, characterData: true });
 new MutationObserver((m) => { if (m.some((x) => x.addedNodes.length)) { const side = document.querySelector(".side.right"); if (side) side.scrollTop = 0; } }).observe($("cards"), { childList: true });
 addEventListener("keydown", (e) => {
-  if (e.code === "Space" && document.activeElement !== $("sayIn") && bootDone) {
+  if (e.code === "Space" && document.body.dataset.view === "hud" && bootDone &&
+      !e.target.closest?.("input, textarea, select, button, a, [contenteditable]")) {
     e.preventDefault(); if ($("boot")) closeBoot(); conv ? stop() : start();
   }
   if (e.key === "Escape") $("qrmodal").classList.remove("open");
@@ -1198,9 +1180,12 @@ function renderAgenda(st) {
 }
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 window.JARVIS_API = { log, card, openLightbox, sendToJarvis, onState: renderAgenda };
-initViews(window.JARVIS_API);
-
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+const views = initViews(window.JARVIS_API);
+if (document.body.dataset.view === "agents") enterWithoutVoice();
+enableUpdates($("app-update"), {
+  release: document.querySelector('meta[name="jarvis-release"]').content,
+  hasWork: () => !!conv || status === "connecting" || views.hasWork(),
+});
 </script>
 </body>
 </html>

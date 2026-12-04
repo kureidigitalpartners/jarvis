@@ -1,4 +1,4 @@
-# J.A.R.V.I.S. // MK-II
+# J.A.R.V.I.S. // MK III
 
 Persönlicher Sprachassistent im Nerd-HUD-Look (Matrix-Regen, Boot-Sequenz, Arc-Reaktor). Stimme, Spracherkennung und Gesprächsführung laufen über einen ElevenLabs-Agenten (Gehirn: Claude Haiku), die Oberfläche ist eine einzelne statische Seite.
 
@@ -19,3 +19,9 @@ Persönlicher Sprachassistent im Nerd-HUD-Look (Matrix-Regen, Boot-Sequenz, Arc-
 | get_weather | Wetter via Open-Meteo |
 | memory | Notizen im Gerät (localStorage) |
 | set_timer | Countdown mit Alarm |
+
+## Oberflächen-Release
+
+Bei Änderungen an HTML, Skripten, Styles oder Bildern die Kennung `mk3.1` für das Release in `index.html`, den lokalen Modul- und Asset-URLs sowie `sw.js` gemeinsam erhöhen. GitHub Pages veröffentlicht den Stand von `main`.
+
+Der Service Worker bleibt unter `sw.js` erreichbar und aktiviert ein Update erst mit vollständiger Offline-Oberfläche. Bereits geöffnete Seiten zeigen „Update laden“, sobald ein neuer Worker aktiv ist. Browserdaten und die Geräte-ID bleiben beim Update erhalten.
