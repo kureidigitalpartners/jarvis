@@ -39,9 +39,9 @@ export function initViews(api) {
   /* ---------- Daten ---------- */
   let state = null;
   async function refresh() {
-    if (!device()) { render(); return; }
-    try { state = await bridge("state"); render(); office.update(state); api.onState?.(state); }
-    catch (e) { console.warn(e); render(); }
+    if (!device()) { state = null; office.setConnection("unpaired"); render(); return; }
+    try { const next = await bridge("state"); if (!next || next.error || typeof next !== "object") throw new Error("Bridge: ungültiger Status"); state = next; render(); office.update(state); api.onState?.(state); }
+    catch (e) { console.warn(e); office.setConnection(device() ? "offline" : "unpaired"); if (!device()) state = null; render(); }
   }
   setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 15000);
 
@@ -163,6 +163,7 @@ export function initViews(api) {
     if (current === "agents" && !device()) { const l = $("#v-agents .office-legend"); if (l) l.textContent = "AGENTS-BÜRO · Gerät nicht gekoppelt – Live-Daten und Aufträge erst nach dem Koppeln (siehe Kalender-Tab)"; }
   }
 
+  api.refresh = refresh;
   go(localStorage.getItem("jarvis-view") || "hud");
   refresh();
   return { go, refresh, get state() { return state; } };
