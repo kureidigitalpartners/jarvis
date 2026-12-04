@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.1">
+<meta name="jarvis-release" content="mk3.2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.1">
-<link rel="icon" href="icon.svg?v=mk3.1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.1">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.2">
+<link rel="icon" href="icon.svg?v=mk3.2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -217,8 +217,9 @@
   header { flex-wrap: wrap; }
   #app > * { min-width: 0; }
   .nav { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; justify-content: center; overflow-x: auto; scrollbar-width: none; }
-  .nav button { font: 700 11px "Orbitron"; letter-spacing: .18em; color: var(--dim); background: rgba(0,0,0,.5); border: 1px solid var(--faint); padding: 9px 14px; cursor: pointer; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: .2s; }
-  .nav button:hover { color: var(--accent); border-color: var(--dim); }
+  .nav :is(button,a) { font: 700 11px "Orbitron"; letter-spacing: .18em; color: var(--dim); background: rgba(0,0,0,.5); border: 1px solid var(--faint); padding: 9px 14px; cursor: pointer; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: .2s; }
+  .nav :is(button,a):hover { color: var(--accent); border-color: var(--dim); }
+  .nav a { display: inline-flex; align-items: center; justify-content: center; gap: .4em; text-decoration: none; color: #ffe2af; border-color: #9c7951; }
   .nav button.on { color: #000; background: var(--accent); box-shadow: 0 0 18px rgba(var(--c), .5); }
   .view { display: none; grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow: auto; animation: in .3s ease-out; }
   body[data-view="kalender"] #v-kalender, body[data-view="listen"] #v-listen, body[data-view="galerie"] #v-galerie, body[data-view="agents"] #v-agents { display: block; }
@@ -279,7 +280,7 @@
     .card pre { max-height: 24vh; }
     #qrbtn { display: none; }
     .nav { order: 3; flex: 1 1 100%; justify-content: flex-start; }
-    .nav button { padding: 8px 10px; font-size: 10px; letter-spacing: .12em; }
+    .nav :is(button,a) { padding: 8px 10px; font-size: 10px; letter-spacing: .12em; }
     .view { grid-row: 2 / 4; }
     body:not([data-view="hud"]) #app { grid-template-rows: auto minmax(0, 1fr) auto; }
     .cal-wrap { grid-template-columns: 1fr; height: auto; } .cal-grid { max-height: 60vh; grid-template-columns: 44px repeat(7, 120px); }
@@ -297,8 +298,8 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
-<link rel="stylesheet" href="agents-art.css?v=mk3.1">
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.1">
+<link rel="stylesheet" href="agents-art.css?v=mk3.2">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.2">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -334,10 +335,10 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.1</span></div>
+      <div class="sub">MK III <span id="build">mk3.2</span></div>
     </div>
     <nav class="nav" aria-label="Bereiche">
-      <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button>
+      <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
     </nav>
     <div class="hdr-r">
       <button class="pill btnish" id="app-update" type="button" hidden>Update laden</button>
@@ -442,8 +443,8 @@
 </div>
 
 <script type="module">
-import { initViews } from "./views.js?v=mk3.1";
-import { enableUpdates } from "./updates.js?v=mk3.1";
+import { initViews } from "./views.js?v=mk3.2";
+import { enableUpdates } from "./updates.js?v=mk3.2";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";

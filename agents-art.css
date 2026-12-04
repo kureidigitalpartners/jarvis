@@ -1,11 +1,11 @@
 .mk-art[data-sprite] {
-  background-image: url("agents-sprites.webp?v=mk3.1");
+  background-image: url("agents-sprites.webp?v=mk3.2");
   background-repeat: no-repeat;
   background-size: 300% 300%;
 }
 
 .mk-art[data-sprite="9"], .mk-art[data-sprite="10"] {
-  background-image: url("agents-modules.jpg?v=mk3.1");
+  background-image: url("agents-modules.jpg?v=mk3.2");
   background-size: 200% 200%;
 }
 .mk-art[data-sprite="9"] { background-position: left top; }
