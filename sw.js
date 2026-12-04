@@ -1,10 +1,71 @@
-// Minimaler Service Worker: macht JARVIS installierbar und cached die Oberfläche.
-const CACHE = "jarvis-v11-team";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "views.js", "office.js", "agents-art.css", "agents-mk3.css", "collaboration.js"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
-self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url);
-  if (u.origin !== location.origin || e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request).then((r) => { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
+const RELEASE = "mk3.1";
+const BASE = new URL(self.registration.scope);
+const scopeCache = `jarvis-shell:${BASE.pathname}:`;
+const CACHE = scopeCache + RELEASE;
+const documentURL = new URL(`index.html?v=${RELEASE}`, BASE).href;
+const assets = new Set([
+  "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png",
+  "icon-512.png", "views.js", "office.js", "collaboration.js", "updates.js",
+  "agents-art.css", "agents-mk3.css", "agents-sprites.webp", "agents-modules.jpg",
+].map(path => new URL(`${path}?v=${RELEASE}`, BASE).href));
+const legacyCaches = /^jarvis-(?:v[1-9]|v10-mk3|v11-team)$/;
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const shell = await fetch(documentURL, { cache: "reload" });
+    if (!shell.ok || !(await shell.clone().text()).includes(`name="jarvis-release" content="${RELEASE}"`)) {
+      throw new Error(`Jarvis shell ${RELEASE} is not available yet`);
+    }
+    const cache = await caches.open(CACHE);
+    await cache.addAll([...assets].map(url => new Request(url, { cache: "reload" })));
+    await cache.put(documentURL, shell);
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name =>
+      (name !== CACHE && name.startsWith(scopeCache)) ||
+      (BASE.pathname === "/jarvis/" && legacyCaches.test(name))
+    ).map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data === "jarvis:release") event.ports[0]?.postMessage(RELEASE);
+});
+
+async function navigate(request) {
+  const cache = await caches.open(CACHE);
+  const fallback = () => cache.match(documentURL);
+  try {
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response.ok && /text\/html/i.test(response.headers.get("content-type") || "")) {
+      // The unversioned URL can still return a legacy document from a Pages edge.
+      if ((await response.clone().text()).includes('name="jarvis-release"')) return response;
+    }
+    return await fallback() || response;
+  } catch {
+    return await fallback() || Response.error();
+  }
+}
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== BASE.origin) return;
+  if (request.mode === "navigate" &&
+      (url.pathname === BASE.pathname || url.pathname === new URL("index.html", BASE).pathname)) {
+    if (url.searchParams.get("release") === RELEASE) {
+      event.respondWith(caches.open(CACHE).then(async cache => await cache.match(documentURL) || navigate(request)));
+    } else {
+      event.respondWith(navigate(request));
+    }
+  } else if (assets.has(url.href)) {
+    event.respondWith(caches.open(CACHE).then(async cache => await cache.match(request) || fetch(request)));
+  }
 });

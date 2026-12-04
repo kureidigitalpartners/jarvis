@@ -1,5 +1,5 @@
 // JARVIS · Ansichten: Navigation, Kalender, Listen, Galerie, Agents – mit Daten aus der Bridge.
-import { createOffice } from "./office.js";
+import { createOffice } from "./office.js?v=mk3.1";
 
 const BRIDGE = "https://jarvis-bridge.marc-hossfeld-0505.workers.dev";
 const $ = (s, r = document) => r.querySelector(s);
@@ -27,7 +27,11 @@ export function initViews(api) {
   function go(v) {
     current = v;
     document.body.dataset.view = v;
-    document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    document.querySelectorAll(".nav button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.v === v);
+      if (b.dataset.v === v) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
     office.show(v === "agents");
     if (v !== "hud") refresh();
     render();
@@ -160,11 +164,12 @@ export function initViews(api) {
     if (current === "kalender") renderCal();
     else if (current === "listen") renderLists();
     else if (current === "galerie") renderGallery();
-    if (current === "agents" && !device()) { const l = $("#v-agents .office-legend"); if (l) l.textContent = "AGENTS-BÜRO · Gerät nicht gekoppelt – Live-Daten und Aufträge erst nach dem Koppeln (siehe Kalender-Tab)"; }
   }
 
   api.refresh = refresh;
-  go(localStorage.getItem("jarvis-view") || "hud");
-  refresh();
-  return { go, refresh, get state() { return state; } };
+  const requested = new URLSearchParams(location.search).get("view");
+  const saved = localStorage.getItem("jarvis-view");
+  go(views.includes(requested) ? requested : views.includes(saved) ? saved : "agents");
+  if (current === "hud") refresh();
+  return { go, refresh, hasWork: office.hasWork, get state() { return state; } };
 }
