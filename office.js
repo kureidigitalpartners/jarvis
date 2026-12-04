@@ -1,3 +1,4 @@
+import { createWorkflow, executeWorkflow, suggestContext } from "./collaboration.js";
 // J.A.R.V.I.S. MK III: agent command centre, using the existing authenticated bridge.
 export const AGENTS = [
   {id:"claude",name:"CLAUDE",role:"Analyse & Schreiben",color:"#ffba61",sprite:1,tags:["Analyse","Strategie","Text"]},
@@ -26,7 +27,7 @@ export function createOffice(root, api) {
   root.classList.add("mk3");
   const byId = Object.fromEntries(AGENTS.map(a=>[a.id,a]));
   let state=null, connection="loading", updated=0, selected=byId.jarvis, visible=false;
-  const pending=new Set(), localLogs=new Map();
+  const pending=new Set(), localLogs=new Map(), activeTasks=new Map(); let currentWorkflow=null;
   const q = s=>root.querySelector(s);
   const stateTag = '<span class="mk-state" data-tone="gray"></span>';
   root.innerHTML =
@@ -46,13 +47,14 @@ export function createOffice(root, api) {
       '</div></header>'+
       '<div class="mk-notice" id="mk-notice" role="status" hidden></div>'+
       '<section class="mk-stage" aria-label="Agentenbüro"><div class="mk-stage-head"><h3 class="mk-title">AGENTS // KOMMANDOBRÜCKE</h3><span class="mk-muted">Figur auswählen</span></div><div class="mk-roster">'+
-      AGENTS.map(a=>'<button type="button" class="mk-agent" data-agent="'+a.id+'" style="--agent:'+a.color+'" aria-pressed="'+(a.id==="jarvis")+'">'+art(a)+'<span class="mk-platform"></span><span class="mk-name">'+a.name+'</span>'+stateTag+'<span class="mk-agent-role">'+a.role+'</span></button>').join("")+
+      AGENTS.map(a=>'<button type="button" class="mk-agent" data-agent="'+a.id+'" style="--agent:'+a.color+'" aria-pressed="'+(a.id==="jarvis")+'">'+art(a)+'<span class="mk-platform"></span><span class="mk-name">'+a.name+'</span>'+stateTag+'<span class="mk-agent-role">'+a.role+'</span><span class="mk-agent-work" hidden></span></button>').join("")+
       '</div></section>'+
+      '<section class="mk-panel mk-mission"><h3 class="mk-title">MISSION CONTROL // TEAMWORK</h3><form id="mk-team-form" class="mk-command"><label for="mk-team-task" class="mk-muted">Auftrag an das ganze Team</label><textarea id="mk-team-task" rows="2" maxlength="8000" placeholder="Plane, analysiere oder löse eine Aufgabe gemeinsam …"></textarea><label class="mk-consent"><input type="checkbox" id="mk-context"> Relevante Kalender-, Aufgaben-, Gedächtnis- oder Systemdaten einbeziehen und an die beteiligten KI-Dienste übertragen</label><p class="mk-muted" id="mk-team-preview">Ohne Freigabe werden nur der eingegebene Auftrag und KI-Ergebnisse geteilt.</p><div class="mk-team-buttons"><button class="mk-btn mk-btn-primary" id="mk-team-send" type="submit">▶ TEAM-MISSION STARTEN</button><button class="mk-btn" id="mk-team-stop" type="button" disabled>Weitere Schritte stoppen</button></div></form><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" hidden></div></section>'+
       '<div class="mk-ops"><section class="mk-panel"><h3 class="mk-title">OFFENE TASKS</h3><ul id="mk-task-list" class="mk-list"></ul><button class="mk-textbutton" id="mk-all-tasks" type="button">Alle Listen →</button></section><section class="mk-panel"><h3 class="mk-title">LETZTE AKTIVITÄTEN</h3><div class="mk-log" id="mk-global-log"></div></section></div>'+
     '</main>'+
     '<aside class="mk-detail" aria-label="Agent-Details">'+
-      '<section class="mk-panel"><h3 class="mk-title">AGENT – DETAILS</h3><div class="mk-profile" id="mk-profile"></div><div class="mk-tags" id="mk-tags"></div><div class="mk-line"><span>Aufträge im Eingang</span><b id="mk-agent-inbox">–</b></div><p class="mk-muted" id="mk-agent-description"></p></section>'+
-      '<section class="mk-panel"><h3 class="mk-title">SCHNELLAKTIONEN</h3><div class="mk-quick" id="mk-quick"></div><form class="mk-command" id="mk-command"><label for="mk-input" class="mk-muted">Neuer Auftrag an diesen Agenten</label><textarea id="mk-input" rows="3" maxlength="8000" placeholder="Auftrag eingeben …"></textarea><button type="submit" class="mk-btn mk-btn-primary" id="mk-send">▶ AUFTRAG SENDEN</button></form></section>'+
+      '<section class="mk-panel"><h3 class="mk-title">AGENT – DETAILS</h3><div class="mk-profile" id="mk-profile"></div><div class="mk-tags" id="mk-tags"></div><div id="mk-agent-current" class="mk-current"></div><div class="mk-line"><span>Aufträge im Eingang</span><b id="mk-agent-inbox">–</b></div><p class="mk-muted" id="mk-agent-description"></p></section>'+
+      '<section class="mk-panel"><h3 class="mk-title">SCHNELLAKTIONEN</h3><div class="mk-quick" id="mk-quick"></div><form class="mk-command" id="mk-command"><label for="mk-input" class="mk-muted">Neuer Auftrag an diesen Agenten</label><textarea id="mk-input" rows="3" maxlength="8000" placeholder="Auftrag eingeben …"></textarea><button type="submit" class="mk-btn mk-btn-primary" id="mk-send">▶ AUFTRAG SENDEN</button><button type="button" class="mk-btn" id="mk-agent-team">Mit Team bearbeiten</button></form></section>'+
       '<section class="mk-panel"><h3 class="mk-title">AGENTENVERLAUF</h3><div class="mk-log" id="mk-agent-log" aria-live="polite"></div></section>'+
     '</aside>';
   const ready = () => connection==="online" && !!state;
@@ -60,7 +62,9 @@ export function createOffice(root, api) {
   const inbox = a => list(state?.inbox).filter(x=>norm(x.to)===a.id).length;
   const down = () => Object.entries(state?.sites || {}).filter(([,v])=>v===false).map(([k])=>k);
   function status(a) {
+    if(currentWorkflow?.steps.some(s=>s.agent===a.id&&s.status==="running"))return ["Arbeitet im Team","blue"];
     if(pending.has(a.id))return ["Aufruf läuft","blue"];
+    if(currentWorkflow?.status==="running"&&currentWorkflow.steps.some(s=>s.agent===a.id&&s.status==="queued"))return ["Wartet auf Übergabe","yellow"];
     if(!ready())return [connection==="unpaired"?"Nicht gekoppelt":connection==="offline"?"Nicht erreichbar":"Warte auf Daten",connection==="offline"?"red":"gray"];
     if(a.id==="mac")return state.mac?.online===true?["Mac online","green"]:state.mac?.online===false?["Mac offline","red"]:["Mac-Status unbekannt","gray"];
     if(a.id==="bote")return state.connected?.google || state.connected?.microsoft ? ["Mail gekoppelt","green"]:state.connected?["Mail nicht gekoppelt","yellow"]:["Mail-Status unbekannt","gray"];
@@ -96,7 +100,7 @@ export function createOffice(root, api) {
   }
   async function run(a,tool,args,label){
     if(!ready()||pending.has(a.id))return;
-    pending.add(a.id);local(a,label,"Anfrage an Bridge gesendet.");
+    pending.add(a.id);activeTasks.set(a.id,{title:label,where:"Bridge / "+tool,why:"Direkt beauftragte Aktion",started:Date.now()});local(a,label,"Anfrage an Bridge gesendet.");
     try{
       const r=await api.bridge("run",{tool,args});
       if(r?.error)throw new Error(str(r.error));
@@ -104,14 +108,14 @@ export function createOffice(root, api) {
       if(result==null)throw new Error("Keine Ergebnisdaten von der Bridge.");
       local(a,label,str(result));
     }catch(e){local(a,label,"Fehler: "+e.message,true);}
-    finally{pending.delete(a.id);render();api.refresh?.();}
+    finally{pending.delete(a.id);activeTasks.delete(a.id);render();api.refresh?.();}
   }
   async function say(a,text){
     if(!ready()||pending.has(a.id))return;
-    pending.add(a.id);local(a,text,"Übergabe an JARVIS …");
+    pending.add(a.id);activeTasks.set(a.id,{title:text,where:"JARVIS / Sprachdialog",why:"Direkt beauftragte Aktion",started:Date.now()});local(a,text,"Übergabe an JARVIS …");
     try {await api.sendToJarvis(text);local(a,text,"An JARVIS übergeben. Antwort im HUD/Sprachdialog.");}
     catch(e){local(a,text,"Fehler: "+e.message,true);}
-    finally{pending.delete(a.id);render();}
+    finally{pending.delete(a.id);activeTasks.delete(a.id);render();}
   }
   const ask=(a,model,question)=>run(a,"ask_ai",{model,question,detail:"ausführlich"},question);
   function quick(a){
@@ -141,6 +145,33 @@ export function createOffice(root, api) {
       default:return say(a,text);
     }
   }
+  const teamRunning=()=>currentWorkflow?.status==="running";
+  const activeFor=a=>currentWorkflow?.steps.find(s=>s.agent===a.id&&s.status==="running")||activeTasks.get(a.id);
+  const phase=s=>({queued:"Wartet",running:"Arbeitet",done:"Erledigt",error:"Fehler",skipped:"Übersprungen"}[s]||s);
+  const teamPhase=s=>({queued:"Geplant",running:"Läuft",done:"Abgeschlossen",partial:"Teilweise abgeschlossen",error:"Fehler",canceled:"Gestoppt"}[s]||s);
+  function renderTeam(){
+    const w=currentWorkflow, flow=q("#mk-team-flow"), result=q("#mk-team-result"), running=teamRunning();
+    q("#mk-team-send").disabled=!ready()||running||pending.size>0;
+    q("#mk-team-stop").disabled=!running||w.cancelRequested;
+    q("#mk-context").disabled=!!running;
+    if(!w){flow.innerHTML='<p class="mk-muted">Gehirn plant → passende Fachmodule liefern Kontext → Claude oder GPT bearbeitet → das zweite Modell prüft.</p>';result.hidden=true;return;}
+    flow.innerHTML='<div class="mk-flow-head"><b>'+esc(teamPhase(w.status))+'</b><span>'+esc(stamp(w.created))+'</span></div><p class="mk-flow-task">'+esc(w.task)+'</p>'+
+      w.steps.map((st,i)=>'<div class="mk-step" data-phase="'+esc(st.status)+'"><span class="mk-step-no">'+(i+1)+'</span><div class="mk-step-body"><div class="mk-step-title"><b>'+esc(byId[st.agent]?.name||st.agent)+'</b><span>'+esc(phase(st.status))+'</span></div><strong>'+esc(st.title)+'</strong><div class="mk-muted">'+esc(st.why)+' · '+esc(st.where)+(st.started?' · '+esc(stamp(st.started)):'')+'</div>'+(st.result?'<details><summary>Ergebnis ansehen</summary><pre>'+esc(st.result)+'</pre></details>':'')+'</div></div>').join("");
+    result.hidden=!w.result;
+    result.innerHTML=w.result?'<h3 class="mk-title">MISSIONSERGEBNIS</h3><div class="mk-result-text">'+esc(w.result)+'</div>':'';
+  }
+  async function launchTeam(task,initiator){
+    if(!ready()||teamRunning()||pending.size||!task.trim())return;
+    currentWorkflow=createWorkflow(task,initiator,q("#mk-context").checked);
+    const w=currentWorkflow;
+    try{await executeWorkflow(w,{bridge:api.bridge,onUpdate:render,canContinue:()=>ready()});}
+    catch(e){w.status="error";w.result="Fehler: "+String(e.message||e);render();}
+    finally{api.refresh?.();render();}
+  }
+  function previewContext(){
+    const allowed=q("#mk-context").checked?suggestContext(q("#mk-team-task").value):[];
+    setText("mk-team-preview",allowed.length?"Mögliche Kontextmodule: "+allowed.map(id=>byId[id]?.name||id).join(", ")+". Maximal zwei werden ausgewählt.":"Ohne passenden freigegebenen Kontext werden nur Auftrag und KI-Ergebnisse geteilt.");
+  }
   function render(){
     const connected=ready(), mac=connected?(state.mac?.online===true?"Online":state.mac?.online===false?"Offline":"Unbekannt"):"–";
     setStatus(q("#mk-connection .mk-state"),connected?["Bridge verbunden","green"]:connection==="unpaired"?["Gerät nicht gekoppelt","yellow"]:connection==="offline"?["Bridge nicht erreichbar","red"]:["Verbindung wird geprüft","gray"]);
@@ -149,29 +180,38 @@ export function createOffice(root, api) {
     setText("mk-mail",connected?(state.connected?.google||state.connected?.microsoft?"Gekoppelt":state.connected?"Nicht gekoppelt":"Unbekannt"):"–");
     const count=connected&&Number.isFinite(state.memoryCount)?state.memoryCount:"–";
     setText("mk-memory",count);setText("mk-stat-memory",count);
-    setText("mk-inbox",connected?list(state.inbox).length:"–");setText("mk-running",pending.size);
+    setText("mk-inbox",connected?list(state.inbox).length:"–");setText("mk-running",pending.size+(teamRunning()?1:0));
     setText("mk-todos",connected?tasks().length:"–");setText("mk-stat-tasks",connected?tasks().length:"–");
     const notice=q("#mk-notice");notice.hidden=connected;
     notice.textContent=connection==="unpaired"?"Dieses Gerät ist noch nicht gekoppelt. Am Mac die Bridge-Statusseite öffnen und den QR-Code für dieses Gerät verwenden. Details im Kalender-Tab.":connection==="offline"?"Bridge nicht erreichbar. Live-Daten und Aufträge sind vorübergehend deaktiviert.":"Verbindung mit der Bridge wird geprüft …";
     q("#mk-web").innerHTML=!connected?'<span class="mk-muted">Kein aktueller Status.</span>':down().length?'<div class="mk-alert">⚠ '+esc(down().join(", "))+'</div>':Object.keys(state.sites||{}).length?'<span class="mk-state" data-tone="green">Keine Offline-Meldung</span>':'<span class="mk-muted">Keine Website-Daten vorhanden.</span>';
     q("#mk-task-list").innerHTML=connected&&tasks().length?tasks().slice(0,6).map(x=>'<li>☐ '+esc(x.t)+'</li>').join(""):'<li class="mk-muted">'+(connected?"Keine offenen To-dos.":"Keine aktuellen Aufgaben-Daten.")+'</li>';
     q("#mk-global-log").innerHTML=connected&&list(state.activity).length?list(state.activity).slice(-5).reverse().map(e=>entry(e.t,(byId[norm(e.agent)]?.name||e.agent||"JARVIS")+" · "+(e.ask||e.tool||"Aktivität"),str(e.res).slice(0,240),e.error===true)).join(""):'<p class="mk-muted">Keine aktuellen Aktivitäten.</p>';
-    for(const el of root.querySelectorAll(".mk-agent")){const a=byId[el.dataset.agent];setStatus(el.querySelector(".mk-state"),status(a));el.dataset.busy=String(pending.has(a.id));}
+    for(const el of root.querySelectorAll(".mk-agent")){const a=byId[el.dataset.agent];setStatus(el.querySelector(".mk-state"),status(a));const task=activeFor(a);el.dataset.busy=String(!!task);const label=el.querySelector(".mk-agent-work");label.hidden=!task;label.textContent=task?task.title.slice(0,85):"";}
     setStatus(q("#mk-profile .mk-state"),status(selected));
     setText("mk-agent-inbox",connected?inbox(selected):"–");
     setText("mk-agent-description",selected.id==="gehirn"?"Planung und Analyse über den vorhandenen Claude-Aufruf.":selected.id==="mnemosyne"?"Greift auf dasselbe Gedächtnis wie Archivar zu. Keine zusätzliche Datenbank.":selected.id==="mac"?"Freitext wird als Mitteilung an den Mac gesendet.":selected.id==="archivar"?"Freitext wird als Gedächtniseintrag gespeichert.":selected.id==="listen"?"Freitext wird zur To-do-Liste hinzugefügt.":selected.id==="waechter"?"Freitext wird als Website-Prüfauftrag verwendet.":"Aufträge werden über die bestehenden Schnittstellen übergeben.");
+    const work=activeFor(selected);const related=currentWorkflow?.steps.filter(s=>s.agent===selected.id)||[];
+    q("#mk-agent-current").innerHTML=work?'<div class="mk-current-active"><b>AKTUELL: '+esc(work.title)+'</b><div>'+esc(work.where)+'</div><div>'+esc(work.why)+'</div><small>Seit '+esc(stamp(work.started))+'</small></div>':related.length?'<div class="mk-muted">Team-Mission: '+esc(related.map(s=>phase(s.status)).join(" · "))+'</div>':'<div class="mk-muted">Kein aktiver Auftrag in dieser Ansicht.</div>';
     q("#mk-agent-log").innerHTML=history(selected);
-    q("#mk-send").disabled=!connected||pending.has(selected.id);
-    q("#mk-quick").querySelectorAll("button").forEach(b=>b.disabled=!connected||pending.has(selected.id));
-    q("#mk-check").disabled=!connected||pending.has("waechter");
+    renderTeam();
+    q("#mk-send").disabled=!connected||pending.has(selected.id)||teamRunning();
+    q("#mk-agent-team").disabled=!connected||teamRunning()||pending.size>0;
+    q("#mk-quick").querySelectorAll("button").forEach(b=>b.disabled=!connected||pending.has(selected.id)||teamRunning());
+    q("#mk-check").disabled=!connected||pending.has("waechter")||teamRunning();
   }
   root.querySelectorAll(".mk-agent").forEach(el=>el.onclick=()=>select(byId[el.dataset.agent],true));
   q("#mk-command").onsubmit=e=>{e.preventDefault();const text=q("#mk-input").value.trim();if(!text||!ready()||pending.has(selected.id))return;q("#mk-input").value="";submit(selected,text);};
   q("#mk-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();q("#mk-command").requestSubmit();}});
+  q("#mk-team-form").onsubmit=e=>{e.preventDefault();launchTeam(q("#mk-team-task").value,"jarvis");};
+  q("#mk-team-stop").onclick=()=>{if(currentWorkflow){currentWorkflow.cancelRequested=true;render();}};
+  q("#mk-context").onchange=previewContext;
+  q("#mk-team-task").oninput=previewContext;
+  q("#mk-agent-team").onclick=()=>{const text=q("#mk-input").value.trim();if(!text)return q("#mk-input").focus();q("#mk-team-task").value=text;previewContext();q(".mk-mission").scrollIntoView({block:"start"});};
   q("#mk-refresh").onclick=()=>api.refresh?.();
   q("#mk-open-memory").onclick=()=>select(byId.mnemosyne,true);
   q("#mk-open-tasks").onclick=q("#mk-all-tasks").onclick=()=>document.querySelector('.nav button[data-v="listen"]')?.click();
   q("#mk-check").onclick=()=>{select(byId.waechter,true);run(byId.waechter,"website_status",{},"Website-Status");};
   select(selected);
-  return {show(v){visible=v;if(visible)render();},update(s){state=s;updated=Date.now();connection="online";render();},setConnection(c){connection=c;if(c==="unpaired"){state=null;updated=0;localLogs.clear();}render();}};
+  return {show(v){visible=v;if(visible)render();},update(s){state=s;updated=Date.now();connection="online";render();},setConnection(c){connection=c;if(c==="unpaired"){state=null;updated=0;localLogs.clear();if(currentWorkflow)currentWorkflow.cancelRequested=true;currentWorkflow=null;activeTasks.clear();}render();}};
 }
