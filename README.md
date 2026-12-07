@@ -22,10 +22,12 @@ Persönlicher Sprachassistent im Nerd-HUD-Look (Matrix-Regen, Boot-Sequenz, Arc-
 
 ## Oberflächen-Release
 
-Bei Änderungen an HTML, Skripten, Styles oder Bildern die Kennung `mk3.5` für das Release in `index.html`, den lokalen Modul- und Asset-URLs sowie `sw.js` gemeinsam erhöhen. GitHub Pages veröffentlicht den Stand von `main`.
+Bei Änderungen an HTML, Skripten, Styles oder Bildern die Kennung `mk3.6` für das Release in `index.html`, den lokalen Modul- und Asset-URLs sowie `sw.js` gemeinsam erhöhen. GitHub Pages veröffentlicht den Stand von `main`.
 
 Der Service Worker bleibt unter `sw.js` erreichbar und aktiviert ein Update erst mit vollständiger Offline-Oberfläche. Bereits geöffnete Seiten zeigen „Update laden“, sobald ein neuer Worker aktiv ist. Browserdaten und die Geräte-ID bleiben beim Update erhalten.
 
 Der Menüpunkt **Team** öffnet die Profilauswahl im [getrennten Teamdienst](https://jarvis-team.marc-hossfeld-0505.workers.dev/).
 
 In **Mission Control** kann ein geprüfter Ausschnitt einer lokalen Markdown- oder Textdatei für einen einzelnen Auftrag freigegeben werden. JARVIS liest die Datei im Browser und speichert den Ausschnitt nicht als Arbeitshinweis.
+
+Der Projektdatei-Dialog kann auf dem Mac den Ordner **00 Gehirn** auswählen und daraus passende Regel- und Agentendateien anzeigen. Nur ein geprüfter, ausdrücklich freigegebener Ausschnitt gelangt in die Mission. **Analyse im Hintergrund** startet einen eigenen Auftrag über den persönlichen Mac-Link und speichert dessen Status für die spätere Anzeige im selben gekoppelten Browser. Für die tatsächlich ausgeführte Analyse muss der Mac-Link erreichbar sein.

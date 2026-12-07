@@ -167,3 +167,8 @@ body[data-view="agents"] .nav [aria-current="page"]{color:#002819;background:#64
 .mk3 .mk-project[open] summary { margin-bottom:5px; }
 .mk3 .mk-project input[type="file"] { display:block; width:100%; min-width:0; margin:4px 0; color:#e5fff5; }
 .mk3 #mk-project-draft[hidden] { display:none; }
+.mk3 .mk-background { margin-top:12px; }
+.mk3 .mk-background-controls { display:grid; gap:7px; }
+.mk3 #mk-background-jobs li { display:grid; justify-items:start; gap:5px; }
+.mk3 #mk-background-jobs li:empty { display:none; }
+.mk3 #mk-brain-selection select { max-width:100%; }

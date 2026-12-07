@@ -1,5 +1,6 @@
-import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.5";
-import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.5";
+import { mountBackground } from "./background-ui.js?v=mk3.6";
+import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.6";
+import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.6";
 // J.A.R.V.I.S. MK III: agent command centre, using the existing authenticated bridge.
 export const AGENTS = [
   {id:"claude",name:"CLAUDE",role:"Analyse & Schreiben",color:"#ffba61",tags:["Analyse","Strategie","Text"]},
@@ -19,7 +20,7 @@ const str = x => typeof x === "string" ? x : x == null ? "" : JSON.stringify(x,n
 const norm = id => id === "chatgpt" ? "gpt" : id;
 const stamp = t => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "–" : d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const list = x => Array.isArray(x) ? x : [];
-const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.5" alt="" width="360" height="360" decoding="async">';
+const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.6" alt="" width="360" height="360" decoding="async">';
 export function createOffice(root, api) {
   root.classList.add("mk3");
   const byId = Object.fromEntries(AGENTS.map(a=>[a.id,a]));
@@ -56,6 +57,9 @@ export function createOffice(root, api) {
         '<details class="mk-project" id="mk-project"><summary>Lokale Projektdatei hinzufügen</summary>'+
           '<label for="mk-project-file" class="mk-muted">Markdown- oder Textdatei</label>'+
           '<input id="mk-project-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">'+
+          '<label for="mk-brain-folder" class="mk-muted">Oder den lokalen Ordner „00 Gehirn“ auswählen</label>'+
+          '<input id="mk-brain-folder" type="file" webkitdirectory>'+
+          '<div id="mk-brain-selection" hidden><label for="mk-brain-document" class="mk-muted">Gehirn-Datei auswählen</label> <select id="mk-brain-document"></select></div>'+
           '<p class="mk-muted" id="mk-project-status" role="status"></p>'+
           '<div class="mk-command" id="mk-project-draft" hidden>'+
             '<label for="mk-project-preview" class="mk-muted">Ausschnitt prüfen und bei Bedarf kürzen</label>'+
@@ -67,7 +71,14 @@ export function createOffice(root, api) {
         '<p class="mk-muted" id="mk-team-preview"></p>'+
         '<div class="mk-team-buttons"><button class="mk-btn mk-btn-primary" id="mk-team-send" type="submit">▶ TEAM-MISSION STARTEN</button>'+
         '<button class="mk-btn" id="mk-team-stop" type="button" disabled>Weitere Schritte stoppen</button></div>'+
-      '</form><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" hidden></div></section>'+
+      '</form>'+
+      '<details class="mk-project mk-background" id="mk-background"><summary>Analyse im Hintergrund</summary>'+
+        '<p class="mk-muted">Führt den oben eingetragenen Analyseauftrag über den Mac-Link aus. Nach dem Start kannst du den Browser schließen. Das Feld „Auftrag“ wird dafür serverseitig gespeichert.</p>'+
+        '<div class="mk-background-controls"><label for="mk-background-model">Modell</label> <select id="mk-background-model"><option value="gpt">GPT</option><option value="claude">Claude</option></select>'+
+        '<label class="mk-consent"><input type="checkbox" id="mk-background-review"> Vom zweiten Modell prüfen lassen</label>'+
+        '<button class="mk-btn" type="button" id="mk-background-start">Im Hintergrund starten</button></div>'+
+        '<p class="mk-muted">Beim Stoppen entfallen weitere Schritte. Ein laufender Mac-Aufruf kann noch zu Ende laufen.</p><p id="mk-background-status" class="mk-muted" role="status"></p><ul id="mk-background-jobs" class="mk-list"></ul>'+
+      '</details><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" hidden></div></section>'+
       '<div class="mk-ops"><section class="mk-panel"><h3 class="mk-title">OFFENE TASKS</h3><ul id="mk-task-list" class="mk-list"></ul><button class="mk-textbutton" id="mk-all-tasks" type="button">Alle Listen →</button></section><section class="mk-panel"><h3 class="mk-title">LETZTE AKTIVITÄTEN</h3><div class="mk-log" id="mk-global-log"></div></section></div>'+
     '</main>'+
     '<aside class="mk-detail" aria-label="Agent-Details" tabindex="-1">'+
@@ -77,6 +88,7 @@ export function createOffice(root, api) {
       '<section class="mk-panel"><h3 class="mk-title">AGENTENVERLAUF</h3><div class="mk-log" id="mk-agent-log" aria-live="polite"></div></section>'+
     '</aside>';
   const ready = () => connection==="online" && !!state;
+  const background = mountBackground(root,{api,isReady:ready,task:()=>q("#mk-team-task").value});
   const tasks = () => list(state?.lists?.todo).filter(x=>!x.done);
   const inbox = a => list(state?.inbox).filter(x=>norm(x.to)===a.id).length;
   const down = () => Object.entries(state?.sites || {}).filter(([,v])=>v===false).map(([k])=>k);
@@ -221,8 +233,7 @@ export function createOffice(root, api) {
     setText("mk-project-status", "");
     previewContext();
   }
-  projectFile.onchange = async () => {
-    const file = projectFile.files[0];
+  async function loadProject(file) {
     clearProject();
     if (!file) return;
     if (!/\.(?:md|markdown|txt)$/i.test(file.name) || file.size > 65_536) {
@@ -243,7 +254,25 @@ export function createOffice(root, api) {
     } catch {
       if (revision === fileRevision) setText("mk-project-status", "Die Datei konnte nicht gelesen werden.");
     }
+  }
+  projectFile.onchange = ()=>loadProject(projectFile.files[0]);
+  const brainFolder = q("#mk-brain-folder");
+  const brainDocument = q("#mk-brain-document");
+  let brainFiles = [];
+  brainFolder.onchange = () => {
+    clearProject();
+    brainFiles = [...brainFolder.files].filter(file=>{
+      const relative = file.webkitRelativePath.split("/");
+      return relative[0] === "00 Gehirn" && file.size<=65_536 && (
+        relative.length===2 && /^(?:00 (?:LIESMICH|Start)|01 Standards|02 Regeln|03 Projekte).+\.md$/i.test(relative[1]) ||
+        relative.length===3 && relative[1]==="Agenten" && /^\d{2} [^/]+\.md$/i.test(relative[2])
+      );
+    }).sort((a,b)=>a.webkitRelativePath.localeCompare(b.webkitRelativePath,"de"));
+    brainDocument.replaceChildren(new Option("Datei auswählen",""),...brainFiles.map((file,index)=>new Option(file.name,String(index))));
+    q("#mk-brain-selection").hidden = !brainFiles.length;
+    setText("mk-project-status",brainFiles.length ? "Wähle die relevante Regel- oder Agentendatei aus." : "Im ausgewählten Ordner wurden keine passenden Gehirn-Dateien gefunden.");
   };
+  brainDocument.onchange = () => loadProject(brainDocument.value==="" ? null : brainFiles[Number(brainDocument.value)]);
   projectPreview.oninput = () => { shareProject.checked = false; previewContext(); };
   shareProject.onchange = previewContext;
   q("#mk-remove-project").onclick = clearProject;
@@ -274,6 +303,7 @@ export function createOffice(root, api) {
 
   }
   function render(){
+    background.render();
     const connected=ready(), mac=connected?(state.mac?.online===true?"Online":state.mac?.online===false?"Offline":"Unbekannt"):"–";
     setStatus(q("#mk-connection .mk-state"),connected?["Bridge verbunden","green"]:connection==="unpaired"?["Gerät nicht gekoppelt","yellow"]:connection==="offline"?["Bridge nicht erreichbar","red"]:["Verbindung wird geprüft","gray"]);
     setText("mk-updated",updated?"Letzte Antwort: "+stamp(updated)+(connected?"":" · nicht aktuell"):"Noch keine Bridge-Antwort.");
@@ -334,5 +364,5 @@ export function createOffice(root, api) {
   q("#mk-check").onclick=()=>{select(byId.waechter,true);run(byId.waechter,"website_status",{},"Website-Status");};
   select(selected);
   previewContext();
-  return {hasWork:()=>teamRunning() || pending.size>0 || !!(q("#mk-input").value.trim() || q("#mk-team-task").value.trim() || projectPreview.value.trim()),show(v){visible=v;if(visible)render();},update(s){state=s;updated=Date.now();connection="online";render();},setConnection(c){const previous=connection;connection=c;if(c==="unpaired"){if(previous!==c)clearProject();state=null;updated=0;localLogs.clear();if(currentWorkflow)currentWorkflow.cancelRequested=true;currentWorkflow=null;activeTasks.clear();}render();}};
+  return {hasWork:()=>teamRunning() || pending.size>0 || !!(q("#mk-input").value.trim() || q("#mk-team-task").value.trim() || projectPreview.value.trim()),show(v){visible=v;background.show(v);if(visible)render();},update(s){state=s;updated=Date.now();connection="online";render();},setConnection(c){const previous=connection;connection=c;if(c==="unpaired"){if(previous!==c){clearProject();background.reset();brainFolder.value="";brainFiles=[];brainDocument.replaceChildren();q("#mk-brain-selection").hidden=true;}state=null;updated=0;localLogs.clear();if(currentWorkflow)currentWorkflow.cancelRequested=true;currentWorkflow=null;activeTasks.clear();}render();}};
 }
