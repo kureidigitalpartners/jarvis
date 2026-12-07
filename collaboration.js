@@ -1,4 +1,4 @@
-import { instructionsFor } from "./agent-rules.js?v=mk3.3";
+import { instructionsFor } from "./agent-rules.js?v=mk3.4";
 
 const modules = {
   kalender: { title: "Termine abrufen", why: "Zeitliche Planung mit dem Kalender abgleichen", where: "Bridge / Kalender", tool: "calendar_events", args: { range: "week" }, match: /termin|kalender|wochenplan|tagesplan|zeitplan|morgen|meeting|urlaub|geburtstag/i },
