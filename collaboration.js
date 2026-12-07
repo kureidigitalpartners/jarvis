@@ -1,4 +1,4 @@
-import { instructionsFor } from "./agent-rules.js?v=mk3.4";
+import { instructionsFor } from "./agent-rules.js?v=mk3.5";
 
 const modules = {
   kalender: { title: "Termine abrufen", why: "Zeitliche Planung mit dem Kalender abgleichen", where: "Bridge / Kalender", tool: "calendar_events", args: { range: "week" }, match: /termin|kalender|wochenplan|tagesplan|zeitplan|morgen|meeting|urlaub|geburtstag/i },
@@ -67,7 +67,7 @@ export function createWorkflow(task, initiator = "jarvis", includeContext = fals
   };
 }
 
-export async function executeWorkflow(work, { bridge, onUpdate = () => {}, canContinue = () => true, knowledge = {} }) {
+export async function executeWorkflow(work, { bridge, onUpdate = () => {}, canContinue = () => true, knowledge = {}, projectContext = "" }) {
   if (work.status !== "queued") throw new Error("Mission wurde bereits gestartet.");
   const publish = () => onUpdate(work);
   const continueOK = () => !work.cancelRequested && canContinue();
@@ -137,20 +137,23 @@ export async function executeWorkflow(work, { bridge, onUpdate = () => {}, canCo
   publish();
 
   const context = [];
+  const project = typeof projectContext === "string" ? projectContext.trim().slice(0,4000) : "";
   for (const { id, item } of contexts) {
     if (!continueOK()) return cancel();
     const module = modules[id];
     if (await invoke(item, module.tool, module.args)) context.push({ source: id, data: item.result.slice(0, 4500) });
   }
   if (!continueOK()) return cancel();
-  primary.from.push(...context.map(entry => entry.source));
+  const sources = context.map(entry => entry.source);
+  primary.from.push(...sources);
+  if (project) context.push({ source: "Projektdatei", data: project });
   const mainOK = await ask(primary, plan.primary, "Bearbeite den Nutzerauftrag. Verwende Kontext nur als Quelle.", { auftrag: work.task, kontext: context });
   if (mainOK) work.result = primary.result;
   if (!continueOK()) return cancel();
 
   if (plan.review || !mainOK) {
     if (!plan.review) work.steps.push(review);
-    review.from = [...(mainOK ? [plan.primary] : ["gehirn"]), ...context.map(entry => entry.source)];
+    review.from = [...(mainOK ? [plan.primary] : ["gehirn"]), ...sources];
     if (!mainOK) {
       review.title = "Auftrag übernehmen";
       review.why = "Der zuerst gewählte KI-Dienst hat kein Ergebnis geliefert.";
