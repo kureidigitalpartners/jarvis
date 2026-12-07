@@ -1,4 +1,4 @@
-const RELEASE = "mk3.2";
+const RELEASE = "mk3.3";
 const BASE = new URL(self.registration.scope);
 const scopeCache = `jarvis-shell:${BASE.pathname}:`;
 const CACHE = scopeCache + RELEASE;
@@ -6,7 +6,9 @@ const documentURL = new URL(`index.html?v=${RELEASE}`, BASE).href;
 const assets = new Set([
   "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png",
   "icon-512.png", "views.js", "office.js", "collaboration.js", "updates.js",
-  "agents-art.css", "agents-mk3.css", "agents-sprites.webp", "agents-modules.jpg",
+  "agents-mk3.css", "agent-rules.js",
+  ...["jarvis", "claude", "gpt", "gehirn", "mac", "mnemosyne", "kalender", "listen", "archivar", "bote", "waechter"]
+    .map(id => `avatars/${id}.webp`),
 ].map(path => new URL(`${path}?v=${RELEASE}`, BASE).href));
 const legacyCaches = /^jarvis-(?:v[1-9]|v10-mk3|v11-team)$/;
 
@@ -45,7 +47,7 @@ async function navigate(request) {
     const response = await fetch(request, { cache: "no-cache" });
     if (response.ok && /text\/html/i.test(response.headers.get("content-type") || "")) {
       // The unversioned URL can still return a legacy document from a Pages edge.
-      if ((await response.clone().text()).includes('name="jarvis-release"')) return response;
+      if ((await response.clone().text()).includes(`name="jarvis-release" content="${RELEASE}"`)) return response;
     }
     return await fallback() || response;
   } catch {

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.2">
+<meta name="jarvis-release" content="mk3.3">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.2">
-<link rel="icon" href="icon.svg?v=mk3.2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.2">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.3">
+<link rel="icon" href="icon.svg?v=mk3.3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -298,8 +298,7 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
-<link rel="stylesheet" href="agents-art.css?v=mk3.2">
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.2">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.3">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -335,7 +334,7 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.2</span></div>
+      <div class="sub">MK III <span id="build">mk3.3</span></div>
     </div>
     <nav class="nav" aria-label="Bereiche">
       <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
@@ -443,8 +442,8 @@
 </div>
 
 <script type="module">
-import { initViews } from "./views.js?v=mk3.2";
-import { enableUpdates } from "./updates.js?v=mk3.2";
+import { initViews } from "./views.js?v=mk3.3";
+import { enableUpdates } from "./updates.js?v=mk3.3";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -739,16 +738,12 @@ const WMO = { 0: "klar", 1: "überwiegend klar", 2: "teils bewölkt", 3: "bedeck
   61: "leichter Regen", 63: "Regen", 65: "starker Regen", 66: "gefrierender Regen", 67: "gefrierender Regen", 71: "leichter Schneefall", 73: "Schneefall", 75: "starker Schneefall",
   77: "Schneegriesel", 80: "Regenschauer", 81: "Regenschauer", 82: "heftige Schauer", 85: "Schneeschauer", 86: "Schneeschauer", 95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Gewitter mit Hagel" };
 async function weather({ city } = {}) {
-  let lat, lon, place = city;
-  if (city) {
-    const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=${encodeURIComponent(city)}`).then((r) => r.json());
-    if (!g.results?.length) return `Ort „${city}“ nicht gefunden.`;
-    ({ latitude: lat, longitude: lon } = g.results[0]); place = g.results[0].name;
-  } else {
-    try {
-      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000, maximumAge: 6e5 }));
-      lat = pos.coords.latitude; lon = pos.coords.longitude; place = "deinem Standort";
-    } catch { return "Kein Standortzugriff. Frag Marc nach dem Ort."; }
+  const query = typeof city === "string" ? city.trim() : "";
+  let lat = 50.81342, lon = 10.2361, place = "36433 Bad Salzungen";
+  if (query && !/^(?:36433(?:\s+bad salzungen)?|bad salzungen)$/i.test(query)) {
+    const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=${encodeURIComponent(query)}`).then(r => r.json());
+    if (!g.results?.length) return `Ort „${query}“ nicht gefunden.`;
+    ({ latitude:lat, longitude:lon, name:place } = g.results[0]);
   }
   const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`).then((r) => r.json());
   const c = w.current, d = w.daily, r = Math.round;
@@ -890,7 +885,7 @@ async function start({ allowText = false } = {}) {
         sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
         setTimeout(() => { wakeAudio(); if ([...audioCtxs].some((c) => c.state === "suspended")) log("sys", "AUDIO PAUSIERT – einmal irgendwo auf den Bildschirm tippen."); }, 1200);
         const notes = mem.all();
-        const ctx = [`Gerät: ${$("dev").textContent}.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
+        const ctx = [`Gerät: ${$("dev").textContent}. Standardort für Wetter: 36433 Bad Salzungen.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
         setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
       },
       onDisconnect: (d) => { if (d?.reason === "error" || d?.message) log("sys", `GRUND: ${d.message || d.reason}${d.closeReason ? " · " + d.closeReason : ""}`); conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "UPLINK GETRENNT"); },

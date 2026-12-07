@@ -1,5 +1,5 @@
 // JARVIS · Ansichten: Navigation, Kalender, Listen, Galerie, Agents – mit Daten aus der Bridge.
-import { createOffice } from "./office.js?v=mk3.2";
+import { createOffice } from "./office.js?v=mk3.3";
 
 const BRIDGE = "https://jarvis-bridge.marc-hossfeld-0505.workers.dev";
 const $ = (s, r = document) => r.querySelector(s);
@@ -17,6 +17,7 @@ export function initViews(api) {
     const r = await fetch(`${BRIDGE}/app/${kind}`, { method: body ? "POST" : "GET", headers: { "x-device": device(), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json();
     if (j.error === "not_paired") { localStorage.removeItem("jarvis-device"); throw new Error("Gerät nicht (mehr) gekoppelt"); }
+    if (!r.ok) throw new Error(j.error || `Bridge antwortet mit HTTP ${r.status}.`);
     return j;
   }
   api.bridge = bridge;
