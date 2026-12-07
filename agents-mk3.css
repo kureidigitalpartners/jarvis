@@ -161,3 +161,9 @@ body[data-view="agents"] .nav [aria-current="page"]{color:#002819;background:#64
 .mk3 .mk-knowledge p{font-size:14px;line-height:1.4}
 .mk3 .mk-knowledge select{font:inherit;color:#dcfff0;background:#08241a;border:1px solid #277552;border-radius:6px;padding:8px}
 .mk3 .mk-agent:focus-visible,.mk3 select:focus-visible,.mk3 summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.mk3 .mk-project { border:1px solid #246f54; border-radius:6px; padding:8px 10px; min-width:0; }
+.mk3 .mk-project summary { cursor:pointer; padding:6px 0; color:#b0ffdd; font-weight:700; }
+.mk3 .mk-project[open] summary { margin-bottom:5px; }
+.mk3 .mk-project input[type="file"] { display:block; width:100%; min-width:0; margin:4px 0; color:#e5fff5; }
+.mk3 #mk-project-draft[hidden] { display:none; }

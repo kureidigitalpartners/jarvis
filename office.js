@@ -1,5 +1,5 @@
-import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.4";
-import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.4";
+import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.5";
+import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.5";
 // J.A.R.V.I.S. MK III: agent command centre, using the existing authenticated bridge.
 export const AGENTS = [
   {id:"claude",name:"CLAUDE",role:"Analyse & Schreiben",color:"#ffba61",tags:["Analyse","Strategie","Text"]},
@@ -19,7 +19,7 @@ const str = x => typeof x === "string" ? x : x == null ? "" : JSON.stringify(x,n
 const norm = id => id === "chatgpt" ? "gpt" : id;
 const stamp = t => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "–" : d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const list = x => Array.isArray(x) ? x : [];
-const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.4" alt="" width="360" height="360" decoding="async">';
+const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.5" alt="" width="360" height="360" decoding="async">';
 export function createOffice(root, api) {
   root.classList.add("mk3");
   const byId = Object.fromEntries(AGENTS.map(a=>[a.id,a]));
@@ -47,7 +47,27 @@ export function createOffice(root, api) {
       '<section class="mk-stage" aria-label="Agentenbüro"><div class="mk-stage-head"><h3 class="mk-title">AGENTS // KOMMANDOBRÜCKE</h3><span class="mk-muted">Figur auswählen</span></div><div class="mk-roster">'+
       AGENTS.map(a=>'<button type="button" class="mk-agent" data-agent="'+a.id+'" style="--agent:'+a.color+'" aria-pressed="'+(a.id==="jarvis")+'">'+art(a)+'<span class="mk-platform"></span><span class="mk-name">'+a.name+'</span>'+stateTag+'<span class="mk-agent-role">'+a.role+'</span><span class="mk-agent-work" hidden></span></button>').join("")+
       '</div></section>'+
-      '<section class="mk-panel mk-mission" tabindex="-1"><h3 class="mk-title">MISSION CONTROL // TEAMWORK</h3><form id="mk-team-form" class="mk-command"><label for="mk-team-task" class="mk-muted">Auftrag an das Team <span id="mk-team-initiator"></span></label><textarea id="mk-team-task" rows="2" maxlength="8000" placeholder="Plane, analysiere oder löse eine Aufgabe gemeinsam …"></textarea><label class="mk-consent"><input type="checkbox" id="mk-context"> Relevante Kalender-, Aufgaben-, Gedächtnis- oder Systemdaten an die beteiligten KI-Dienste übertragen</label><label class="mk-consent"><input type="checkbox" id="mk-use-notes"> Gespeicherte Arbeitshinweise für diese Mission mitgeben</label><p class="mk-muted" id="mk-team-preview">Ohne Freigabe werden nur der eingegebene Auftrag und KI-Ergebnisse geteilt.</p><div class="mk-team-buttons"><button class="mk-btn mk-btn-primary" id="mk-team-send" type="submit">▶ TEAM-MISSION STARTEN</button><button class="mk-btn" id="mk-team-stop" type="button" disabled>Weitere Schritte stoppen</button></div></form><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" hidden></div></section>'+
+      '<section class="mk-panel mk-mission" tabindex="-1"><h3 class="mk-title">MISSION CONTROL // TEAMWORK</h3>'+
+      '<form id="mk-team-form" class="mk-command">'+
+        '<label for="mk-team-task" class="mk-muted">Auftrag an das Team <span id="mk-team-initiator"></span></label>'+
+        '<textarea id="mk-team-task" rows="2" maxlength="8000" placeholder="Plane, analysiere oder löse eine Aufgabe gemeinsam …"></textarea>'+
+        '<label class="mk-consent"><input type="checkbox" id="mk-context"> Relevante Kalender-, Aufgaben-, Gedächtnis- oder Systemdaten an die beteiligten KI-Dienste übertragen</label>'+
+        '<label class="mk-consent"><input type="checkbox" id="mk-use-notes"> Gespeicherte Arbeitshinweise für diese Mission mitgeben</label>'+
+        '<details class="mk-project" id="mk-project"><summary>Lokale Projektdatei hinzufügen</summary>'+
+          '<label for="mk-project-file" class="mk-muted">Markdown- oder Textdatei</label>'+
+          '<input id="mk-project-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">'+
+          '<p class="mk-muted" id="mk-project-status" role="status"></p>'+
+          '<div class="mk-command" id="mk-project-draft" hidden>'+
+            '<label for="mk-project-preview" class="mk-muted">Ausschnitt prüfen und bei Bedarf kürzen</label>'+
+            '<textarea id="mk-project-preview" maxlength="4000" rows="5"></textarea>'+
+            '<label class="mk-consent"><input type="checkbox" id="mk-share-project"> Diesen Ausschnitt an die beteiligten KI-Dienste übergeben. Nur Inhalte ohne Kundendaten oder Zugangsdaten freigeben.</label>'+
+            '<button class="mk-btn" id="mk-remove-project" type="button">Ausschnitt entfernen</button>'+
+          '</div>'+
+        '</details>'+
+        '<p class="mk-muted" id="mk-team-preview"></p>'+
+        '<div class="mk-team-buttons"><button class="mk-btn mk-btn-primary" id="mk-team-send" type="submit">▶ TEAM-MISSION STARTEN</button>'+
+        '<button class="mk-btn" id="mk-team-stop" type="button" disabled>Weitere Schritte stoppen</button></div>'+
+      '</form><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" hidden></div></section>'+
       '<div class="mk-ops"><section class="mk-panel"><h3 class="mk-title">OFFENE TASKS</h3><ul id="mk-task-list" class="mk-list"></ul><button class="mk-textbutton" id="mk-all-tasks" type="button">Alle Listen →</button></section><section class="mk-panel"><h3 class="mk-title">LETZTE AKTIVITÄTEN</h3><div class="mk-log" id="mk-global-log"></div></section></div>'+
     '</main>'+
     '<aside class="mk-detail" aria-label="Agent-Details" tabindex="-1">'+
@@ -188,14 +208,57 @@ export function createOffice(root, api) {
     result.hidden=!w.result;
     result.innerHTML=w.result?'<h3 class="mk-title">MISSIONSERGEBNIS</h3><div class="mk-result-text">'+esc(w.result)+'</div>':'';
   }
+  const projectFile = q("#mk-project-file");
+  const projectPreview = q("#mk-project-preview");
+  const shareProject = q("#mk-share-project");
+  let fileRevision = 0;
+  function clearProject() {
+    fileRevision++;
+    projectFile.value = "";
+    projectPreview.value = "";
+    shareProject.checked = false;
+    q("#mk-project-draft").hidden = true;
+    setText("mk-project-status", "");
+    previewContext();
+  }
+  projectFile.onchange = async () => {
+    const file = projectFile.files[0];
+    clearProject();
+    if (!file) return;
+    if (!/\.(?:md|markdown|txt)$/i.test(file.name) || file.size > 65_536) {
+      setText("mk-project-status", "Bitte wähle eine Markdown- oder Textdatei mit höchstens 64 KB.");
+      return;
+    }
+    const revision = fileRevision;
+    try {
+      const content = (await file.text()).trim();
+      if (revision !== fileRevision) return;
+      if (!content || content.includes("\0") || content.includes("\uFFFD")) {
+        setText("mk-project-status", "Die Datei ist leer oder enthält keinen lesbaren UTF-8-Text.");
+        return;
+      }
+      projectPreview.value = content.slice(0,4000);
+      q("#mk-project-draft").hidden = false;
+      setText("mk-project-status", content.length > 4000 ? "Die Vorschau enthält die ersten 4.000 Zeichen." : "Der Ausschnitt ist bereit zur Prüfung.");
+    } catch {
+      if (revision === fileRevision) setText("mk-project-status", "Die Datei konnte nicht gelesen werden.");
+    }
+  };
+  projectPreview.oninput = () => { shareProject.checked = false; previewContext(); };
+  shareProject.onchange = previewContext;
+  q("#mk-remove-project").onclick = clearProject;
+
   async function launchTeam(task,initiator){
     if(!ready()||teamRunning()||pending.size||!task.trim())return;
     currentWorkflow=createWorkflow(task,initiator,q("#mk-context").checked);
     const w=currentWorkflow;
+    const projectContext = shareProject.checked ? projectPreview.value.trim() : "";
+    clearProject();
     try {
       await executeWorkflow(w, {
         bridge:api.bridge, onUpdate:render, canContinue:()=>ready(),
         knowledge:q("#mk-use-notes").checked ? readKnowledge() : {},
+        projectContext,
       });
     }
     catch(e){w.status="error";w.result="Fehler: "+String(e.message||e);render();}
@@ -203,7 +266,12 @@ export function createOffice(root, api) {
   }
   function previewContext(){
     const allowed=q("#mk-context").checked?suggestContext(q("#mk-team-task").value):[];
-    setText("mk-team-preview",allowed.length?"Mögliche Kontextmodule: "+allowed.map(id=>byId[id]?.name||id).join(", ")+". Maximal zwei werden ausgewählt.":"Ohne passenden freigegebenen Kontext werden nur Auftrag und KI-Ergebnisse geteilt.");
+    const share = [];
+    if (allowed.length) share.push("Kontextmodule zur Auswahl: "+names(allowed)+" (maximal zwei).");
+    if (q("#mk-use-notes").checked) share.push("Gespeicherte Arbeitshinweise sind freigegeben.");
+    if (shareProject.checked && projectPreview.value.trim()) share.push("Der geprüfte Projektausschnitt ist freigegeben.");
+    setText("mk-team-preview", share.join(" ") || "Freigabe: Auftrag und KI-Ergebnisse.");
+
   }
   function render(){
     const connected=ready(), mac=connected?(state.mac?.online===true?"Online":state.mac?.online===false?"Offline":"Unbekannt"):"–";
@@ -254,6 +322,7 @@ export function createOffice(root, api) {
   };
   q("#mk-team-stop").onclick=()=>{if(currentWorkflow){currentWorkflow.cancelRequested=true;render();}};
   q("#mk-context").onchange=previewContext;
+  q("#mk-use-notes").onchange=previewContext;
   q("#mk-team-task").oninput=previewContext;
   q("#mk-agent-team").onclick=()=>{const text=q("#mk-input").value.trim();if(!text)return q("#mk-input").focus();q("#mk-team-task").value=text;teamInitiator=selected.id;setText("mk-team-initiator","über "+selected.name);previewContext();reveal(q(".mk-mission"));};
   q("#mk-open-mission").onclick=()=>reveal(q(".mk-mission"));
@@ -264,5 +333,6 @@ export function createOffice(root, api) {
   q("#mk-open-tasks").onclick=q("#mk-all-tasks").onclick=()=>document.querySelector('.nav button[data-v="listen"]')?.click();
   q("#mk-check").onclick=()=>{select(byId.waechter,true);run(byId.waechter,"website_status",{},"Website-Status");};
   select(selected);
-  return {hasWork:()=>teamRunning() || pending.size>0 || !!(q("#mk-input").value.trim() || q("#mk-team-task").value.trim()),show(v){visible=v;if(visible)render();},update(s){state=s;updated=Date.now();connection="online";render();},setConnection(c){connection=c;if(c==="unpaired"){state=null;updated=0;localLogs.clear();if(currentWorkflow)currentWorkflow.cancelRequested=true;currentWorkflow=null;activeTasks.clear();}render();}};
+  previewContext();
+  return {hasWork:()=>teamRunning() || pending.size>0 || !!(q("#mk-input").value.trim() || q("#mk-team-task").value.trim() || projectPreview.value.trim()),show(v){visible=v;if(visible)render();},update(s){state=s;updated=Date.now();connection="online";render();},setConnection(c){const previous=connection;connection=c;if(c==="unpaired"){if(previous!==c)clearProject();state=null;updated=0;localLogs.clear();if(currentWorkflow)currentWorkflow.cancelRequested=true;currentWorkflow=null;activeTasks.clear();}render();}};
 }
