@@ -1,5 +1,5 @@
 // JARVIS · Ansichten: Navigation, Kalender, Listen, Galerie, Agents – mit Daten aus der Bridge.
-import { createOffice } from "./office.js?v=mk3.6";
+import { createOffice } from "./office.js?v=mk3.7";
 
 const BRIDGE = "https://jarvis-bridge.marc-hossfeld-0505.workers.dev";
 const $ = (s, r = document) => r.querySelector(s);
@@ -74,13 +74,18 @@ export function initViews(api) {
       const blocks = list.filter((e) => !e.allDay).map((e) => {
         const sh = Math.max(H0, +e.start.slice(11, 13) + e.start.slice(14, 16) / 60), eh = Math.min(H1, +e.end.slice(11, 13) + e.end.slice(14, 16) / 60 || H1);
         const top = (sh - H0) * rowH, h = Math.max(22, (Math.max(eh, sh + 0.4) - sh) * rowH - 2);
-        return `<div class="ev ${e.source}" style="top:${top}px;height:${h}px" data-id="${esc(e.id || "")}" data-title="${esc(e.subject)}" title="${esc(e.subject)}"><b>${e.start.slice(11, 16)}</b> ${esc(e.subject)}${e.location ? `<small>${esc(e.location)}</small>` : ""}</div>`;
+        return `<div class="ev ${esc(e.source)}" style="top:${top}px;height:${h}px" data-id="${esc(e.id || "")}" data-title="${esc(e.subject)}" title="${esc(e.subject)}"><b>${esc(e.start.slice(11, 16))}</b> ${esc(e.subject)}${e.location ? `<small>${esc(e.location)}</small>` : ""}</div>`;
       }).join("");
       const allDay = list.filter((e) => e.allDay).map((e) => `<div class="ev-all">${esc(e.subject)}</div>`).join("");
       const nowLine = dy === todayY ? `<div class="now-line" style="top:${(now.getHours() + now.getMinutes() / 60 - H0) * rowH}px"></div>` : "";
       cols += `<div class="day ${dy === todayY ? "today" : ""}"><div class="dh">${DAYS[d.getDay()]} <b>${d.getDate()}.${d.getMonth() + 1}.</b></div><div class="allday">${allDay}</div><div class="slots" style="height:${(H1 - H0) * rowH}px">${blocks}${nowLine}</div></div>`;
     }
     const hours = [...Array(H1 - H0)].map((_, i) => `<div style="height:${rowH}px">${String(H0 + i).padStart(2, "0")}:00</div>`).join("");
+    let calendarFeed = "";
+    try {
+      const feed = new URL(state?.calFeed);
+      if (feed.origin===BRIDGE && /^\/cal\/[A-Za-z0-9_-]+\.ics$/.test(feed.pathname)) calendarFeed="webcal://"+feed.host+feed.pathname;
+    } catch {}
     const upcoming = evs.filter((e) => e.end >= (state?.now || "")).slice(0, 6);
     el.innerHTML = `
       <div class="v-head"><h2>KALENDER</h2>
@@ -98,7 +103,7 @@ export function initViews(api) {
           <div class="upcoming">${upcoming.length ? upcoming.map((e) => `<div><b>${new Date(e.start + ":00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })} ${e.allDay ? "ganztägig" : e.start.slice(11, 16)}</b> ${esc(e.subject)}</div>`).join("") : "<small>Keine Termine. Sag z. B. „Jarvis, trag mir Freitag 10 Uhr Zahnarzt ein.“</small>"}</div>
           <h3 style="margin-top:16px"><span>QUELLEN</span></h3>
           <div class="sources"><span class="src jarvis">■ JARVIS</span> <span class="src teams">■ Teams/Outlook ${state?.connected?.ics || state?.connected?.microsoft ? "✓" : "(nicht verbunden)"}</span></div>
-          ${state?.calFeed ? `<a class="sub-link" href="${state.calFeed.replace("https://", "webcal://")}">📲 JARVIS-Kalender auf iPhone/Mac abonnieren</a>` : ""}
+          ${calendarFeed ? `<a class="sub-link" href="${calendarFeed}">📲 JARVIS-Kalender auf iPhone/Mac abonnieren</a>` : ""}
         </aside>
       </div>`;
     el.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { weekOff = +b.dataset.w === 0 ? 0 : weekOff + +b.dataset.w; renderCal(); }));
