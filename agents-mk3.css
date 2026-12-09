@@ -197,3 +197,9 @@ body[data-view="agents"] .nav [aria-current="page"]{color:#002819;background:#64
   .mk3 .mk-banner-actions{width:100%}
   .mk3 .mk-banner-actions .mk-btn{flex:1}
 }
+.mk3 .mk-result-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:10px; }
+.mk3 #mk-team-result { scroll-margin-block:12px; }
+.mk3 #mk-background-model,.mk3 #mk-brain-document,.mk3 #mk-knowledge-scope {
+  color-scheme:dark; color:#e5fff5; background:#0b2118; border:1px solid #357f62;
+  border-radius:6px; min-height:40px; padding:6px 9px; font:inherit;
+}

@@ -1,3 +1,5 @@
+import {copyResult} from "./result-actions.js?v=mk3.8";
+
 const KEY = "jarvis-background-jobs-v1";
 const LABELS = {
   queued:"In Warteschlange", running:"Läuft", waiting:"Wartet", paused:"Pausiert",
@@ -62,20 +64,11 @@ export function mountBackground(root, {api, isReady, task}) {
         copy.className="mk-btn";
         copy.type="button";
         copy.textContent="Ergebnis kopieren";
-        copy.onclick=async()=>{
-          try {
-            await navigator.clipboard.writeText(data.output.message);
-            copy.textContent="Kopiert";
-          } catch {
-            const range=document.createRange();
-            range.selectNodeContents(output);
-            const selection=getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            copy.textContent="Text markiert";
-          }
-        };
-        li.append(copy);
+        const copyStatus=document.createElement("span");
+        copyStatus.className="mk-muted";
+        copyStatus.setAttribute("role","status");
+        copy.onclick=async()=>{copyStatus.textContent=await copyResult(output);};
+        li.append(copy,copyStatus);
       }
       if (data?.output?.warning) {
         const warning = document.createElement("p");

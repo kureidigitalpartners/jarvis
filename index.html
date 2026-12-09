@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.7">
+<meta name="jarvis-release" content="mk3.8">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.7">
-<link rel="icon" href="icon.svg?v=mk3.7" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.7">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.8">
+<link rel="icon" href="icon.svg?v=mk3.8" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -147,8 +147,12 @@
   #wake.on { color: #000; background: var(--accent); box-shadow: 0 0 18px rgba(var(--c), .5); }
   #wake.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #000; margin-right: 8px; animation: blink 1.2s infinite; }
   #brief.morning { background: rgba(var(--c), .18); box-shadow: 0 0 18px rgba(var(--c), .5); animation: blink 2.4s infinite; }
-  form.say { display: flex; flex: 0 1 620px; align-items: stretch; }
-  form.say textarea { flex: 1; min-width: 0; resize: none; min-height: 48px; max-height: 160px; line-height: 1.4; overflow-y: auto; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
+  form.say { display:grid; flex:0 1 680px; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; }
+  form.say .say-actions { display:grid; grid-template-columns:1fr; min-width:90px; }
+  form.say button:focus-visible,form.say textarea:focus-visible { outline:2px solid var(--text); outline-offset:-2px; }
+  #say-feedback { grid-column:1/-1; color:var(--text); font:12px var(--mono); }
+  #say-feedback:empty { display:none; }
+  form.say textarea { flex: 1; min-width: 0; resize: none; min-height: 78px; max-height: 220px; line-height: 1.4; overflow-y: auto; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
     font: 15px var(--mono); padding: 12px 14px; outline: none; }
   form.say textarea:focus { border-color: var(--dim); }
   form.say textarea::placeholder { color: var(--dim); }
@@ -298,7 +302,7 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.7">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.8">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -334,7 +338,7 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.7</span></div>
+      <div class="sub">MK III <span id="build">mk3.8</span></div>
     </div>
     <nav class="nav" aria-label="Bereiche">
       <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
@@ -404,13 +408,15 @@
   <section class="view" id="v-agents"></section>
 
   <footer>
-    <button class="btn" id="toggle">AKTIVIEREN</button>
+    <button class="btn" id="toggle">Mit KI sprechen</button>
+    <button class="btn ghost" id="textEnd" hidden>Chat beenden</button>
     <button class="btn ghost" id="mute" hidden>MIKRO AUS</button>
     <button class="btn ghost" id="brief" title="Morgen-Briefing: Termine, Mails, Wetter, Websites, Nachrichten">☀ BRIEFING</button>
     <button class="btn ghost" id="wake" hidden title="Weckwort: JARVIS hört im Hintergrund auf „Jarvis“ und startet dann von selbst">◉ HEY JARVIS</button>
     <form class="say" id="say" autocomplete="off">
-      <textarea id="sayIn" rows="1" placeholder="> befehl eingeben_ (Enter = senden, Shift+Enter = neue Zeile)" enterkeyhint="send"></textarea>
-      <button>SENDEN</button>
+      <textarea id="sayIn" rows="2" maxlength="8000" aria-label="Nachricht an JARVIS" placeholder="JARVIS schreiben …" enterkeyhint="send"></textarea>
+      <div class="say-actions"><button id="say-dictate" type="button" aria-pressed="false">Diktieren</button><button id="say-send" type="submit">Senden</button></div>
+      <p id="say-feedback" role="status"></p>
     </form>
     <div class="modes" id="modes" hidden></div>
   </footer>
@@ -442,8 +448,8 @@
 </div>
 
 <script type="module">
-import { initViews } from "./views.js?v=mk3.7";
-import { enableUpdates } from "./updates.js?v=mk3.7";
+import { initViews } from "./views.js?v=mk3.8";
+import { enableUpdates } from "./updates.js?v=mk3.8";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -850,18 +856,22 @@ function setStatus(s) {
   $("state").innerHTML = `${a}<small>${b}</small>${live && !textMode ? '<div class="meter"><i id="meter"></i></div>' : ""}`;
   $("linkdot").className = "dot " + (live ? "on" : s === "connecting" ? "warn" : "");
   $("linktxt").textContent = live ? "UPLINK" : s === "connecting" ? "SYNC" : "STANDBY";
-  $("toggle").textContent = s === "idle" ? "AKTIVIEREN" : "BEENDEN";
+  $("toggle").textContent = s === "connecting" ? "Verbindet …" : live && !textMode ? "Gespräch beenden" : "Mit KI sprechen";
+  $("toggle").disabled = s==="connecting";
+  $("textEnd").hidden = !live || !textMode;
   $("mute").hidden = !live || textMode;
   $("scopetag").textContent = s === "speaking" ? "VOX.OUT" : live ? "MIC.IN" : "IDLE";
 }
-async function start({ allowText = false } = {}) {
+async function start({ allowText = false, textOnly = false } = {}) {
   if (conv || status === "connecting") return;
+  stopDictation();
   powerUp();
-  setStatus("connecting"); boot = 0; textMode = false;
+  textMode = textOnly;
+  setStatus("connecting"); boot = 0;
   // Mikro direkt im Tipp-Moment anfragen (iOS braucht die Nutzergeste)
   let micOk = true;
-  if (!navigator.mediaDevices?.getUserMedia) micOk = false;
-  else {
+  if (!textOnly && !navigator.mediaDevices?.getUserMedia) micOk = false;
+  else if (!textOnly) {
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       s.getTracks().forEach((t) => t.stop());
@@ -883,7 +893,7 @@ async function start({ allowText = false } = {}) {
       clientTools,
       onConnect: () => {
         sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
-        setTimeout(() => { wakeAudio(); if ([...audioCtxs].some((c) => c.state === "suspended")) log("sys", "AUDIO PAUSIERT – einmal irgendwo auf den Bildschirm tippen."); }, 1200);
+        if (!textMode) setTimeout(() => { wakeAudio(); if ([...audioCtxs].some((c) => c.state === "suspended")) log("sys", "AUDIO PAUSIERT – einmal irgendwo auf den Bildschirm tippen."); }, 1200);
         const notes = mem.all();
         const ctx = [`Gerät: ${$("dev").textContent}. Standardort für Wetter: 36433 Bad Salzungen.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
         setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
@@ -903,16 +913,72 @@ async function start({ allowText = false } = {}) {
   }
 }
 async function stop() { if (conv) await conv.endSession(); }
-$("toggle").onclick = () => (conv ? stop() : start());
+$("toggle").onclick = async () => {
+  try {
+    if (conv && !textMode) return await stop();
+    if (conv) await stop();
+    await start();
+  } catch (error) { log("sys","Gespräch konnte nicht gewechselt werden: "+error.message); }
+};
+$("textEnd").onclick = () => stop().catch(error=>log("sys",error.message));
 
 
 /* ================= „Hey Jarvis“ – Weckwort =================
    Nutzt die Spracherkennung des Browsers (Chrome: Google-Server, Safari: Apple).
    Läuft nur, solange JARVIS nicht aktiv ist, und nur wenn Marc es einschaltet. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let wakeOn = false, wakeRec = null, wakeRestart = 0;
+let wakeOn = false, wakeRec = null, wakeRestart = 0, dictation = null;
+function stopDictation() {
+  const recognition=dictation;
+  dictation=null;
+  $("say-dictate").setAttribute("aria-pressed","false");
+  $("say-dictate").textContent="Diktieren";
+  if(recognition) recognition.abort();
+}
+$("say-dictate").onclick=()=>{
+  const feedback=$("say-feedback");
+  if (dictation) {dictation.stop();return;}
+  if (!SR) {feedback.textContent="Diktat ist hier nicht verfügbar. Verwende bei Bedarf das Mikrofonsymbol deiner Gerätetastatur.";return;}
+  if (status==="connecting" || (conv && !textMode)) {feedback.textContent="Beende zuerst das Sprachgespräch.";return;}
+  wakeStop();
+  const recognizer=new SR();
+  dictation=recognizer;
+  recognizer.lang="de-DE";
+  recognizer.interimResults=false;
+  recognizer.onresult=event=>{
+    if(dictation!==recognizer)return;
+    const words=Array.from(event.results).slice(event.resultIndex).filter(result=>result.isFinal).map(result=>result[0].transcript.trim()).filter(Boolean).join(" ");
+    if(!words)return;
+    const editor=$("sayIn");
+    const start=editor.selectionStart;
+    const prefix=start>0 && !/\s/.test(editor.value[start-1]) ? " " : "";
+    const remaining=editor.maxLength-editor.value.length+editor.selectionEnd-start;
+    if(remaining>0)editor.setRangeText((prefix+words).slice(0,remaining),start,editor.selectionEnd,"end");
+    growInput();
+    feedback.textContent="Diktat eingefügt. Prüfe den Text und sende ihn, wenn er passt.";
+  };
+  recognizer.onerror=()=>{
+    if(dictation!==recognizer)return;
+    feedback.textContent="Diktat fehlgeschlagen. Prüfe die Mikrofonfreigabe.";
+    stopDictation();
+  };
+  recognizer.onend=()=>{
+    if(dictation!==recognizer)return;
+    dictation=null;
+    $("say-dictate").setAttribute("aria-pressed","false");
+    $("say-dictate").textContent="Diktieren";
+    if(feedback.textContent==="Diktat läuft …") feedback.textContent="Diktat beendet.";
+    if(wakeOn) wakeListen();
+  };
+  try {
+    recognizer.start();
+    $("say-dictate").setAttribute("aria-pressed","true");
+    $("say-dictate").textContent="Diktat beenden";
+    feedback.textContent="Diktat läuft …";
+  } catch {stopDictation();feedback.textContent="Das Diktat konnte nicht gestartet werden.";}
+};
 function wakeListen() {
-  if (!wakeOn || conv || status === "connecting" || wakeRec) return;
+  if (!wakeOn || conv || status === "connecting" || wakeRec || dictation) return;
   const r = new SR();
   r.lang = "de-DE"; r.continuous = true; r.interimResults = true;
   r.onresult = (e) => {
@@ -965,15 +1031,24 @@ $("mute").onclick = () => {
 };
 $("say").onsubmit = async (e) => {
   e.preventDefault();
-  const t = $("sayIn").value.trim(); if (!t) return;
-  $("sayIn").value = ""; growInput();
-  if (!conv) { await start({ allowText: true }); await sleep(700); }
-  if (conv) { conv.sendUserMessage(t); log("user", t); }
+  const editor=$("sayIn");
+  const original=editor.value;
+  const text=original.trim();
+  if (!text || $("say-send").disabled) return;
+  stopDictation();
+  $("say-send").disabled=true;
+  $("say-feedback").textContent="";
+  try {
+    await sendToJarvis(text);
+    if(editor.value===original){editor.value="";growInput();}
+  } catch {
+    $("say-feedback").textContent="Die Nachricht konnte nicht gesendet werden. Dein Entwurf bleibt im Feld.";
+  } finally { $("say-send").disabled=false; }
 };
 /* Eingabefeld wächst mit; Enter sendet, Shift+Enter = neue Zeile */
-function growInput() { const el = $("sayIn"); el.style.height = "auto"; el.style.height = Math.min(160, el.scrollHeight + 2) + "px"; }
+function growInput() { const el = $("sayIn"); el.style.height = "auto"; el.style.height = Math.min(220, el.scrollHeight + 2) + "px"; }
 $("sayIn").addEventListener("input", growInput);
-if (touch) $("sayIn").placeholder = "> befehl eingeben_";
+
 $("sayIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("say").requestSubmit(); } });
 
 /* Auto-Scroll: neue Nachrichten und Karten sind immer sichtbar */
@@ -1154,7 +1229,7 @@ log("sys", "J.A.R.V.I.S. ONLINE. WARTE AUF BEFEHL.");
 
 /* ================= Ansichten (Kalender, Listen, Galerie, Agents) ================= */
 async function sendToJarvis(text) {
-  if (!conv) { await start({ allowText: true }); await sleep(900); }
+  if (!conv) await start({ textOnly: true });
   if (!conv) throw new Error("JARVIS konnte nicht verbunden werden.");
   conv.sendUserMessage(text); log("user", text);
 }
