@@ -1,6 +1,7 @@
-import { mountBackground } from "./background-ui.js?v=mk3.7";
-import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.7";
-import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.7";
+import { copyResult } from "./result-actions.js?v=mk3.8";
+import { mountBackground } from "./background-ui.js?v=mk3.8";
+import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.8";
+import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.8";
 // J.A.R.V.I.S. MK III: agent command centre, using the existing authenticated bridge.
 export const AGENTS = [
   {id:"claude",name:"CLAUDE",role:"Analyse & Schreiben",color:"#ffba61",tags:["Analyse","Strategie","Text"]},
@@ -20,7 +21,7 @@ const str = x => typeof x === "string" ? x : x == null ? "" : JSON.stringify(x,n
 const norm = id => id === "chatgpt" ? "gpt" : id;
 const stamp = t => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "–" : d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const list = x => Array.isArray(x) ? x : [];
-const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.7" alt="" width="360" height="360" decoding="async">';
+const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.8" alt="" width="360" height="360" decoding="async">';
 export function createOffice(root, api) {
   root.classList.add("mk3");
   const byId = Object.fromEntries(AGENTS.map(a=>[a.id,a]));
@@ -87,7 +88,7 @@ export function createOffice(root, api) {
         '<p id="mk-background-status" class="mk-muted" role="status"></p></form>'+
       '<details class="mk-project mk-background" id="mk-background"><summary>Hintergrundaufträge <span id="mk-background-meta"></span></summary>'+
         '<p class="mk-muted">Ein laufender Mac-Aufruf kann beim Stoppen noch zu Ende laufen.</p><ul id="mk-background-jobs" class="mk-list"></ul>'+
-      '</details><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" hidden></div></section>'+
+      '</details><div id="mk-team-flow" class="mk-flow" aria-live="polite"></div><div id="mk-team-result" class="mk-team-result" tabindex="-1" aria-labelledby="mk-result-title" hidden></div></section>'+
       '<div class="mk-ops"><section class="mk-panel"><h3 class="mk-title">OFFENE TASKS</h3><ul id="mk-task-list" class="mk-list"></ul><button class="mk-textbutton" id="mk-all-tasks" type="button">Alle Listen →</button></section><section class="mk-panel"><h3 class="mk-title">LETZTE AKTIVITÄTEN</h3><div class="mk-log" id="mk-global-log"></div></section></div>'+
     '</main>'+
     '<aside class="mk-detail" aria-label="Agent-Details" tabindex="-1">'+
@@ -217,9 +218,9 @@ export function createOffice(root, api) {
     q("#mk-context").disabled=!!running;
     q("#mk-use-notes").disabled=!!running;
     const jump = q("#mk-live-jump");
-    jump.hidden = !running;
+    jump.hidden = !w;
     const active = w?.steps.find(item => item.status === "running");
-    jump.textContent = active ? names([active.agent]) + " · " + active.title + " ↓" : "Laufende Mission ansehen ↓";
+    jump.textContent = !running ? (w?.result ? "Letztes Missionsergebnis ansehen ↓" : "Letzten Missionsverlauf ansehen ↓") : active ? names([active.agent]) + " · " + active.title + " ↓" : "Laufende Mission ansehen ↓";
     const snapshot = JSON.stringify(w);
     if (snapshot === lastTeamRender) return;
     lastTeamRender = snapshot;
@@ -229,7 +230,15 @@ export function createOffice(root, api) {
     flow.innerHTML='<div class="mk-flow-head"><b>'+esc(teamPhase(w.status))+'</b><span>'+esc(stamp(w.created))+'</span></div><p class="mk-flow-task">'+esc(w.task)+'</p>'+
       w.steps.map((st,i)=>'<div class="mk-step" data-phase="'+esc(st.status)+'" data-step="'+i+'"><span class="mk-step-no">'+(i+1)+'</span><div class="mk-step-body"><div class="mk-step-title"><b>'+esc(byId[st.agent]?.name||st.agent)+'</b><span>'+esc(phase(st.status))+'</span></div><strong>'+esc(st.title)+'</strong><div class="mk-muted">'+esc(st.why)+' · '+esc(st.where)+(st.started?' · '+esc(stamp(st.started)):'')+'</div>'+(st.received.length?'<div class="mk-handoff">Von '+esc(names(st.received))+' an '+esc(names([st.agent]))+'</div>':'')+(st.result?'<details'+(openSteps.has(String(i))?' open':'')+'><summary>Details ansehen</summary><pre>'+esc(st.result)+'</pre></details>':'')+'</div></div>').join("");
     result.hidden=!w.result;
-    result.innerHTML=w.result?'<h3 class="mk-title">MISSIONSERGEBNIS</h3><div class="mk-result-text">'+esc(w.result)+'</div>':'';
+    result.innerHTML=w.result?'<h3 class="mk-title" id="mk-result-title">MISSIONSERGEBNIS</h3>'+
+      '<div class="mk-result-text">'+esc(w.result)+'</div><div class="mk-result-actions"><button class="mk-btn" type="button" id="mk-copy-result">Ergebnis kopieren</button>'+
+      '<span class="mk-muted" role="status" id="mk-copy-status"></span></div>':'';
+    if (w.result) q("#mk-copy-result").onclick=async()=>{
+      const output=result.querySelector(".mk-result-text");
+      const feedback=q("#mk-copy-status");
+      const message=await copyResult(output);
+      if (feedback.isConnected) feedback.textContent=message;
+    };
   }
   const projectFile = q("#mk-project-file");
   const projectPreview = q("#mk-project-preview");
@@ -407,7 +416,7 @@ export function createOffice(root, api) {
     if (!matchMedia("(pointer: coarse)").matches) teamInput.focus({preventScroll:true});
   }
   q("#mk-open-mission").onclick=openMission;
-  q("#mk-live-jump").onclick=()=>reveal(q(".mk-mission"));
+  q("#mk-live-jump").onclick=()=>reveal(teamRunning() || q("#mk-team-result").hidden ? q(".mk-mission") : q("#mk-team-result"));
   q("#mk-open-jobs").onclick=()=>{
     const panel=q("#mk-background");
     panel.open=true;
