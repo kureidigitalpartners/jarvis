@@ -1,4 +1,4 @@
-import {copyResult} from "./result-actions.js?v=mk3.8";
+import {copyResult} from "./result-actions.js?v=mk3.9";
 
 const KEY = "jarvis-background-jobs-v1";
 const LABELS = {
