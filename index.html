@@ -4,28 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.8">
-<meta name="theme-color" content="#000000">
+<meta name="jarvis-release" content="mk3.9">
+<meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.8">
-<link rel="icon" href="icon.svg?v=mk3.8" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.8">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.9">
+<link rel="icon" href="icon.svg?v=mk3.9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.9") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.9") format("woff2"); font-weight: 400 700; font-display: swap; }
   :root {
+    --schmiede-pink: #f65275;
+    --schmiede-camel: #cba570;
+    --schmiede-sand: #dadbbe;
+    --schmiede-carbon: #171717;
+    --brand-body: Montserrat, system-ui, sans-serif;
+    --brand-title: Anton, "Orbitron", system-ui, sans-serif;
     --c: 0, 255, 110;      /* Primärfarbe RGB – fest Matrix-Grün */
     --c2: 180, 255, 200;   /* Sekundärfarbe RGB */
     --accent: rgb(var(--c));
     --accent2: rgb(var(--c2));
     --dim: rgba(var(--c), .55);
     --faint: rgba(var(--c), .16);
-    --bg: #000;
-    --text: #dff7ff;
+    --bg: #111111;
+    --text: #f2f0e9;
     --mono: "Share Tech Mono", ui-monospace, monospace;
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -144,6 +152,7 @@
   .btn:active { transform: scale(.97); }
   .btn.ghost { background: transparent; color: var(--accent); outline: 1px solid var(--dim); box-shadow: none; }
   .btn.ghost.active { color: #ff4d4d; outline-color: #ff4d4d; }
+  #say-send { color: var(--schmiede-carbon); background: var(--schmiede-pink); border-color: var(--schmiede-pink); }
   #wake.on { color: #000; background: var(--accent); box-shadow: 0 0 18px rgba(var(--c), .5); }
   #wake.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #000; margin-right: 8px; animation: blink 1.2s infinite; }
   #brief.morning { background: rgba(var(--c), .18); box-shadow: 0 0 18px rgba(var(--c), .5); animation: blink 2.4s infinite; }
@@ -154,9 +163,10 @@
   #say-feedback:empty { display:none; }
   form.say textarea { flex: 1; min-width: 0; resize: none; min-height: 78px; max-height: 220px; line-height: 1.4; overflow-y: auto; background: rgba(0,0,0,.6); border: 1px solid var(--faint); border-right: 0; color: var(--text);
     font: 15px var(--mono); padding: 12px 14px; outline: none; }
-  form.say textarea:focus { border-color: var(--dim); }
-  form.say textarea::placeholder { color: var(--dim); }
-  form.say button { border: 1px solid var(--faint); background: rgba(var(--c), .12); color: var(--accent); padding: 0 14px; cursor: pointer; font: 700 11px "Orbitron"; letter-spacing: .15em; }
+  form.say textarea { font-family: var(--brand-body); border-color: #625544; }
+  form.say textarea:focus { border-color: var(--schmiede-pink); }
+  form.say textarea::placeholder { color: var(--schmiede-sand); }
+  form.say button { border: 1px solid #625544; background: var(--schmiede-carbon); color: var(--schmiede-sand); padding: 0 14px; cursor: pointer; font: 700 11px "Orbitron"; letter-spacing: .15em; }
   .modes { display: flex; gap: 6px; }
   .modes[hidden] { display: none; }
   .modes button { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; padding: 6px 8px; border: 1px solid rgba(255,255,255,.12);
@@ -221,10 +231,10 @@
   header { flex-wrap: wrap; }
   #app > * { min-width: 0; }
   .nav { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; justify-content: center; overflow-x: auto; scrollbar-width: none; }
-  .nav :is(button,a) { font: 700 11px "Orbitron"; letter-spacing: .18em; color: var(--dim); background: rgba(0,0,0,.5); border: 1px solid var(--faint); padding: 9px 14px; cursor: pointer; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: .2s; }
-  .nav :is(button,a):hover { color: var(--accent); border-color: var(--dim); }
-  .nav a { display: inline-flex; align-items: center; justify-content: center; gap: .4em; text-decoration: none; color: #ffe2af; border-color: #9c7951; }
-  .nav button.on { color: #000; background: var(--accent); box-shadow: 0 0 18px rgba(var(--c), .5); }
+  .nav :is(button,a) { font: 700 11px "Orbitron"; letter-spacing: .18em; color: var(--schmiede-sand); background: var(--schmiede-carbon); border: 1px solid #514638; padding: 9px 14px; cursor: pointer; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: .2s; }
+  .nav :is(button,a):hover { color: var(--schmiede-pink); border-color: var(--schmiede-camel); }
+  .nav a { display: inline-flex; align-items: center; justify-content: center; gap: .4em; text-decoration: none; color: var(--schmiede-camel); border-color: #786143; }
+  .nav button.on { color: var(--schmiede-carbon); background: var(--schmiede-pink); border-color: var(--schmiede-pink); box-shadow: 0 0 14px #f6527540; }
   .view { display: none; grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow: auto; animation: in .3s ease-out; }
   body[data-view="kalender"] #v-kalender, body[data-view="listen"] #v-listen, body[data-view="galerie"] #v-galerie, body[data-view="agents"] #v-agents { display: block; }
   body:not([data-view="hud"]) .side.left, body:not([data-view="hud"]) .core, body:not([data-view="hud"]) .side.right { display: none !important; }
@@ -302,7 +312,7 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.8">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.9">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -338,7 +348,7 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.8</span></div>
+      <div class="sub">MK III <span id="build">mk3.9</span></div>
     </div>
     <nav class="nav" aria-label="Bereiche">
       <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
@@ -448,8 +458,8 @@
 </div>
 
 <script type="module">
-import { initViews } from "./views.js?v=mk3.8";
-import { enableUpdates } from "./updates.js?v=mk3.8";
+import { initViews } from "./views.js?v=mk3.9";
+import { enableUpdates } from "./updates.js?v=mk3.9";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -788,7 +798,7 @@ const clientTools = {
     openLightbox(u.href, caption); // neue Bilder direkt groß zeigen
     return "Angezeigt.";
   },
-  set_theme: () => "Das Design ist fest auf Matrix-Grün eingestellt.",
+  set_theme: () => "JARVIS nutzt das Design der Strategie Schmiede mit grünem Reaktor.",
 
   send_message: ({ channel, to = "", subject = "", text = "" }) => {
     const e = encodeURIComponent, num = to.replace(/[^\d+]/g, "");
