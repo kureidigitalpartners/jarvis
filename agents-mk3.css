@@ -172,3 +172,28 @@ body[data-view="agents"] .nav [aria-current="page"]{color:#002819;background:#64
 .mk3 #mk-background-jobs li { display:grid; justify-items:start; gap:5px; }
 .mk3 #mk-background-jobs li:empty { display:none; }
 .mk3 #mk-brain-selection select { max-width:100%; }
+
+#v-agents [hidden]{display:none!important}
+.mk3 .mk-banner-actions,.mk3 .mk-examples{display:flex;flex-wrap:wrap;gap:6px}
+.mk3 .mk-banner-actions .mk-btn{min-height:44px}
+.mk3 .mk-banner-head{align-items:center}
+.mk3 .mk-mission form > label{font-size:16px;font-weight:700;color:#e5fff5}
+.mk3 .mk-examples .mk-btn,.mk3 .mk-modes label{min-height:44px}
+.mk3 .mk-modes{border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.mk3 .mk-modes legend{font-weight:700;margin-bottom:5px}
+.mk3 .mk-modes label{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #246f54;border-radius:6px;background:#08241a;cursor:pointer}
+.mk3 .mk-modes label:has(input:checked){border-color:#68ffc0;background:#0d3527}
+.mk3 .mk-modes label:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+.mk3 .mk-modes input{accent-color:#00f7a4;flex:none}
+.mk3 .mk-modes b,.mk3 .mk-modes small{display:block;line-height:1.2}
+.mk3 .mk-modes small{color:#b4d7c8;margin-top:3px}
+.mk3 #mk-foreground-options{display:grid;gap:7px}
+.mk3 #mk-context-options > :not(summary){margin-top:7px}
+.mk3 #mk-background-meta{color:#a7d6c3}
+.mk3 #mk-background-status:empty{display:none}
+.mk3 #mk-notice button{color:#ffdc94}
+@media(max-width:600px){
+  .mk3 .mk-banner-head{align-items:flex-start;flex-direction:column;gap:7px}
+  .mk3 .mk-banner-actions{width:100%}
+  .mk3 .mk-banner-actions .mk-btn{flex:1}
+}
