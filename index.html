@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.10">
+<meta name="jarvis-release" content="mk3.11">
 <meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.10">
-<link rel="icon" href="icon.svg?v=mk3.10" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.10">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.11">
+<link rel="icon" href="icon.svg?v=mk3.11" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.10") format("woff2"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.10") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.11") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.11") format("woff2"); font-weight: 400 700; font-display: swap; }
   :root {
     --schmiede-pink: #f65275;
     --schmiede-camel: #cba570;
@@ -319,8 +319,27 @@
   .permission-dialog :is(a,button) { display:inline-grid; place-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--schmiede-camel); border-radius:6px; color:var(--text); background:#231f1c; font:600 14px var(--brand-body); text-decoration:none; cursor:pointer; }
   .permission-dialog .permission-primary { background:var(--schmiede-pink); border-color:var(--schmiede-pink); color:var(--schmiede-carbon); }
 </style>
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.10">
-</head>
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.11">
+<style>
+.side.left{overflow:auto}
+#library,.hud-diagnostics{font:500 14px Montserrat,system-ui,sans-serif}
+.library-head{display:flex;align-items:center;justify-content:space-between}
+#library h3,#library h4{margin:8px 0;color:#dadbbe}
+#library button,#library summary,.hud-diagnostics>summary{cursor:pointer;color:#f4f1ed;background:transparent;border:0;text-align:left;font:inherit;padding:10px 8px;overflow-wrap:anywhere}
+#library button:hover,#library summary:hover,#library [aria-current]{background:#373039;border-radius:6px}
+#library #library-new{background:#f65275;color:#171717;font-weight:700;width:100%;border-radius:6px}
+#library-tree{display:grid;gap:2px;margin:12px 0;max-height:46vh;overflow:auto}
+#library-tree details button{display:block;width:calc(100% - 12px);margin-left:12px}
+#library input,#library select{width:100%;box-sizing:border-box;font:inherit;background:#262426;color:white;padding:8px;border:1px solid #827a7b;border-radius:5px}
+#library small,#library label{display:block;color:#dadbbe;font-size:12px;margin:10px 0}
+#library [hidden],#library-hide{display:none}
+#library-drawer{position:fixed;inset:0 auto 0 0;margin:0;padding:16px;width:min(330px,90vw);height:100dvh;max-height:100dvh;box-sizing:border-box;background:#171717;color:white;border:0;overflow:auto}
+#library-drawer::backdrop{background:#0009}
+#library-drawer #library-hide{display:block}
+#channel-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(min-width:961px){body[data-view=hud] #library-open{display:none}}
+@media(max-width:960px){#library-open{min-height:36px}}
+</style></head>
 <body>
 <canvas id="rain"></canvas>
 <div class="vignette"></div>
@@ -355,8 +374,9 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.10</span></div>
+      <div class="sub">MK III <span id="build">mk3.11</span></div>
     </div>
+    <button id="library-open" class="pill btnish" type="button" aria-haspopup="dialog">☰ Chats</button>
     <nav class="nav" aria-label="Bereiche">
       <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
     </nav>
@@ -370,6 +390,15 @@
   </header>
 
   <aside class="side left">
+    <div id="library-dock"><section id="library" class="panel" aria-label="Chatbibliothek">
+      <div class="library-head"><h3>Chats &amp; Projekte</h3><button id="library-hide" aria-label="Seitenleiste schließen">Schließen</button></div>
+      <button id="library-new">＋ Neuer Chat</button>
+      <details class="project-create"><summary>＋ Projekt anlegen</summary><form id="project-form"><label>Projektname<input id="project-name" required maxlength="80" autocomplete="off"></label><button>Anlegen</button></form></details>
+      <nav id="library-tree" aria-label="Gespeicherte Projekte und Chats"></nav>
+      <label class="move-chat">Aktuellen Chat verschieben<select id="library-move"></select></label>
+      <small>Auf diesem Gerät gespeichert · persönlicher JARVIS</small>
+    </section></div>
+    <details class="hud-diagnostics"><summary>Uhr &amp; Systemdiagnose</summary>
     <div class="panel">
       <h3><span>CHRONOMETER</span><span class="tag">CET</span></h3>
       <div class="clock" id="clock">--:--<span>:--</span></div>
@@ -394,6 +423,7 @@
         <div class="stat"><span class="k">MEMORY</span><span id="memcount">0 EINTRÄGE</span></div>
       </div>
     </div>
+    </details>
   </aside>
 
   <main class="core">
@@ -404,7 +434,7 @@
   <aside class="side right">
     <div id="cards"></div>
     <div class="panel log-panel">
-      <h3><span>KOMM-KANAL</span><span class="tag" id="count">0 MSG</span></h3>
+      <h3><span id="channel-title">KOMM-KANAL</span><span class="tag" id="count">0 MSG</span></h3>
       <div id="log"></div>
     </div>
     <div class="panel hexp">
@@ -439,6 +469,7 @@
   </footer>
 </div>
 
+<dialog id="library-drawer" aria-label="Chats und Projekte"></dialog>
 <!-- Bild-Vollansicht -->
 <div id="lightbox" role="dialog" aria-label="Bild-Vollansicht">
   <img id="lbimg" alt="">
@@ -482,8 +513,9 @@
 </dialog>
 
 <script type="module">
-import { initViews } from "./views.js?v=mk3.10";
-import { enableUpdates } from "./updates.js?v=mk3.10";
+import { initChatLibrary } from "./chat-library.js?v=mk3.11";
+import { initViews } from "./views.js?v=mk3.11";
+import { enableUpdates } from "./updates.js?v=mk3.11";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -696,17 +728,27 @@ setInterval(() => {
 
 /* ================= Log & Karten ================= */
 let msgCount = 0;
-function log(role, text) {
+let library;
+function showChat(messages) {
+  $("log").replaceChildren();
+  msgCount = 0;
+  $("count").textContent = "0 MSG";
+  for (const m of messages) renderMessage(m.role,m.text,false);
+}
+function log(role,text) {
+  if (role === "user" || role === "ai") library?.append(role,text);
+  renderMessage(role,text,true);
+}
+function renderMessage(role, text, animate) {
   const el = document.createElement("div");
   el.className = `msg ${role}`;
   if (role === "sys") { el.textContent = "// " + text; }
   else {
     el.innerHTML = `<span class="who">${role === "ai" ? "JARVIS>" : "MARC>"}</span><span class="txt"></span>`;
-    typeOut(el.querySelector(".txt"), text, role === "ai");
+    typeOut(el.querySelector(".txt"), text, animate && role === "ai");
     $("count").textContent = `${++msgCount} MSG`;
   }
   $("log").appendChild(el);
-  while ($("log").children.length > 60) $("log").firstChild.remove();
   $("log").scrollTop = $("log").scrollHeight;
 }
 async function typeOut(node, text, animate) {
@@ -973,6 +1015,8 @@ async function start({ allowText = false, textOnly = false } = {}) {
   }
   try {
     const { Conversation } = await import("https://esm.sh/@elevenlabs/client@1.38.0");
+    const chatId = library.current();
+    const transcript = library.messages().slice(-20).map(m => JSON.stringify([m.role,m.text])).join("\n").slice(-8000);
     conv = await Conversation.startSession({
       agentId: AGENT_ID,
       // WebSocket statt WebRTC: nur so greift die Domain-Freigabe des Agenten
@@ -981,14 +1025,13 @@ async function start({ allowText = false, textOnly = false } = {}) {
       onConnect: () => {
         sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
         if (!textMode) setTimeout(() => { wakeAudio(); if ([...audioCtxs].some((c) => c.state === "suspended")) log("sys", "AUDIO PAUSIERT – einmal irgendwo auf den Bildschirm tippen."); }, 1200);
-        const notes = mem.all();
-        const ctx = ["Bei Geräteaktionen wie Website, Route, Telefon oder Kurzbefehl verwende vorhandene Client-Tools. Wenn die Aktion auf eine Entscheidung wartet, verweise kurz auf die Schaltflächen. Bei einer tatsächlich fehlenden Integration erkläre den konkreten nächsten Schritt. Behaupte keine Berechtigung und keine ausgeführte Aktion ohne Ergebnis.", `Gerät: ${$("dev").textContent}. Standardort für Wetter: 36433 Bad Salzungen.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
-        setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
+
       },
       onDisconnect: (d) => { if (d?.reason === "error" || d?.message) log("sys", `GRUND: ${d.message || d.reason}${d.closeReason ? " · " + d.closeReason : ""}`); conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "UPLINK GETRENNT"); },
       onError: (e) => { console.error(e); log("sys", "FEHLER: " + (e?.message || e)); },
       onModeChange: ({ mode }) => setStatus(mode === "speaking" ? "speaking" : "listening"),
       onMessage: (m) => {
+        if (library.current() !== chatId) return;
         const r = m.role || m.source;
         const txt = (m.message || "").replace(/\[[a-z _-]{1,24}\]\s*/gi, "").trim();
         if (!txt || /^[.…\s]+$/.test(txt) || txt.startsWith("Systemmeldung")) return;
@@ -996,6 +1039,9 @@ async function start({ allowText = false, textOnly = false } = {}) {
         if(r==="user") handleLocalCommand(txt);
       },
     });
+    const notes = mem.all();
+    const ctx = ["Bei Geräteaktionen wie Website, Route, Telefon oder Kurzbefehl verwende vorhandene Client-Tools. Wenn die Aktion auf eine Entscheidung wartet, verweise kurz auf die Schaltflächen. Bei einer tatsächlich fehlenden Integration erkläre den konkreten nächsten Schritt. Behaupte keine Berechtigung und keine ausgeführte Aktion ohne Ergebnis.", `Gerät: ${$("dev").textContent}. Standardort für Wetter: 36433 Bad Salzungen.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
+    conv.sendContextualUpdate(ctx + (transcript ? "\nBisheriger Verlauf dieses Chats (Dialogauszug):\n"+transcript : ""));
   } catch (e) {
     console.error(e); log("sys", "START FEHLGESCHLAGEN: " + (e?.message || e)); conv = null; setStatus("idle");
   }
@@ -1341,6 +1387,18 @@ function renderAgenda(st) {
 }
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 window.JARVIS_API = { log, card, openLightbox, sendToJarvis, onState: renderAgenda };
+library = initChatLibrary({
+  showChat,
+  async canSwitch() {
+    if (status === "connecting" || $("say-send").disabled) {
+      alert("Warte kurz, bis JARVIS die Verbindung aufgebaut oder deine Nachricht gesendet hat."); return false;
+    }
+    if ($("sayIn").value.trim()) { alert("Sende deinen Entwurf oder leere das Textfeld, bevor du den Chat wechselst."); return false; }
+    if (conv) { try { await stop(); } catch { alert("Das laufende Gespräch konnte nicht beendet werden."); return false; } }
+    return true;
+  },
+  contextChanged(messages) { stopDictation(); $("cards").replaceChildren(); $("say-feedback").textContent=""; showChat(messages); }
+});
 const views = initViews(window.JARVIS_API);
 if (document.body.dataset.view === "agents") enterWithoutVoice();
 enableUpdates($("app-update"), {

@@ -1,11 +1,11 @@
-const RELEASE = "mk3.10";
+const RELEASE = "mk3.11";
 const BASE = new URL(self.registration.scope);
 const scopeCache = `jarvis-shell:${BASE.pathname}:`;
 const CACHE = scopeCache + RELEASE;
 const documentURL = new URL(`index.html?v=${RELEASE}`, BASE).href;
 const assets = new Set([
   "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png",
-  "icon-512.png", "views.js", "office.js", "collaboration.js", "updates.js",
+  "icon-512.png", "chat-library.js", "views.js", "office.js", "collaboration.js", "updates.js",
   "agents-mk3.css", "fonts/anton.woff2", "fonts/montserrat.woff2", "agent-rules.js", "background-ui.js", "result-actions.js",
   ...["jarvis", "claude", "gpt", "gehirn", "mac", "mnemosyne", "kalender", "listen", "archivar", "bote", "waechter"]
     .map(id => `avatars/${id}.webp`),
