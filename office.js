@@ -1,7 +1,7 @@
-import { copyResult } from "./result-actions.js?v=mk3.9";
-import { mountBackground } from "./background-ui.js?v=mk3.9";
-import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.9";
-import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.9";
+import { copyResult } from "./result-actions.js?v=mk3.10";
+import { mountBackground } from "./background-ui.js?v=mk3.10";
+import { createWorkflow, executeWorkflow, suggestContext, readBridgeResult } from "./collaboration.js?v=mk3.10";
+import { AGENT_RULES, TEAM_RULES, instructionsFor, readKnowledge, saveKnowledge } from "./agent-rules.js?v=mk3.10";
 // J.A.R.V.I.S. MK III: agent command centre, using the existing authenticated bridge.
 export const AGENTS = [
   {id:"claude",name:"CLAUDE",role:"Analyse & Schreiben",color:"#ffba61",tags:["Analyse","Strategie","Text"]},
@@ -21,7 +21,7 @@ const str = x => typeof x === "string" ? x : x == null ? "" : JSON.stringify(x,n
 const norm = id => id === "chatgpt" ? "gpt" : id;
 const stamp = t => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "–" : d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const list = x => Array.isArray(x) ? x : [];
-const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.9" alt="" width="360" height="360" decoding="async">';
+const art = a => '<img class="mk-art" src="avatars/'+a.id+'.webp?v=mk3.10" alt="" width="360" height="360" decoding="async">';
 export function createOffice(root, api) {
   root.classList.add("mk3");
   const byId = Object.fromEntries(AGENTS.map(a=>[a.id,a]));
