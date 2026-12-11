@@ -1,5 +1,5 @@
 // JARVIS · Ansichten: Navigation, Kalender, Listen, Galerie, Agents – mit Daten aus der Bridge.
-import { createOffice } from "./office.js?v=mk3.9";
+import { createOffice } from "./office.js?v=mk3.10";
 
 const BRIDGE = "https://jarvis-bridge.marc-hossfeld-0505.workers.dev";
 const $ = (s, r = document) => r.querySelector(s);
@@ -52,9 +52,10 @@ export function initViews(api) {
 
   function notPaired(el) {
     el.innerHTML = `<div class="v-empty"><h2>GERÄT NOCH NICHT GEKOPPELT</h2>
-      <p>Damit JARVIS hier deine Termine, Listen und Agents zeigen darf, koppel dieses Gerät einmal:</p>
-      <ol><li>Am Mac die <b>Bridge-Statusseite</b> öffnen (Befehl im Terminal: <code>zsh ~/Desktop/JARVIS-bridge/setup-keys.sh --quiet</code> zeigt den Link, oder Claude fragen).</li>
-      <li>Dort <b>„Diesen Browser koppeln“</b> klicken – oder fürs iPhone <b>„QR-Code fürs Handy“</b> und mit der Kamera scannen.</li></ol></div>`;
+      <p>Für deinen persönlichen Kalender und deine Listen bestätigst du dieses Gerät einmal am Mac.</p>
+      <ol><li>Öffne am Mac die Statusseite deiner persönlichen JARVIS Bridge.</li>
+      <li>Wähle <b>„QR-Code fürs Handy“</b> und scanne den Code mit der Handy-Kamera. Am Mac kannst du stattdessen <b>„Diesen Browser koppeln“</b> wählen.</li></ol>
+      <p>Für berufliche Termine und Teamnachrichten öffne <a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/">JARVIS Team</a> und melde dich mit deinem Profil an.</p></div>`;
   }
 
   /* ---------- Kalender ---------- */

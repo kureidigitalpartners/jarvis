@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.9">
+<meta name="jarvis-release" content="mk3.10">
 <meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.9">
-<link rel="icon" href="icon.svg?v=mk3.9" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.9">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.10">
+<link rel="icon" href="icon.svg?v=mk3.10" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.9") format("woff2"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.9") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.10") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.10") format("woff2"); font-weight: 400 700; font-display: swap; }
   :root {
     --schmiede-pink: #f65275;
     --schmiede-camel: #cba570;
@@ -311,8 +311,15 @@
     .modes { order: 4; width: 100%; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+  .permission-dialog { width:min(calc(100% - 24px),470px); max-height:85dvh; margin:auto; padding:20px; border:1px solid var(--schmiede-camel); border-radius:12px; color:var(--text); background:var(--schmiede-carbon); font:14px/1.5 var(--brand-body); overflow:auto; }
+  .permission-dialog::backdrop { background:#000b; }
+  .permission-dialog h2 { font:400 25px/1.2 var(--brand-title); margin-bottom:8px; }
+  .permission-dialog p { margin:8px 0; overflow-wrap:anywhere; }
+  .permission-dialog .permission-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .permission-dialog :is(a,button) { display:inline-grid; place-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--schmiede-camel); border-radius:6px; color:var(--text); background:#231f1c; font:600 14px var(--brand-body); text-decoration:none; cursor:pointer; }
+  .permission-dialog .permission-primary { background:var(--schmiede-pink); border-color:var(--schmiede-pink); color:var(--schmiede-carbon); }
 </style>
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.9">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.10">
 </head>
 <body>
 <canvas id="rain"></canvas>
@@ -348,7 +355,7 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.9</span></div>
+      <div class="sub">MK III <span id="build">mk3.10</span></div>
     </div>
     <nav class="nav" aria-label="Bereiche">
       <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
@@ -457,9 +464,26 @@
   </div>
 </div>
 
+<dialog id="action-approval" class="permission-dialog" aria-labelledby="action-title">
+  <h2 id="action-title"></h2>
+  <p id="action-detail"></p>
+  <div class="permission-actions">
+    <button id="action-decline" type="button" autofocus>Ablehnen</button>
+    <a id="action-allow" class="permission-primary" rel="noopener noreferrer">Einmal erlauben</a>
+  </div>
+</dialog>
+<dialog id="mic-help" class="permission-dialog" aria-labelledby="mic-title">
+  <h2 id="mic-title">Mikrofon freigeben</h2>
+  <p id="mic-detail"></p>
+  <div class="permission-actions">
+    <button id="mic-text" type="button" autofocus>Weiter schreiben</button>
+    <button id="mic-retry" class="permission-primary" type="button">Erneut anfragen</button>
+  </div>
+</dialog>
+
 <script type="module">
-import { initViews } from "./views.js?v=mk3.9";
-import { enableUpdates } from "./updates.js?v=mk3.9";
+import { initViews } from "./views.js?v=mk3.10";
+import { enableUpdates } from "./updates.js?v=mk3.10";
 
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
 const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
@@ -773,14 +797,68 @@ async function weather({ city } = {}) {
 }
 
 /* ================= Client-Tools ================= */
-function tryOpen(href) { try { const w = window.open(href, "_blank", "noopener"); return !!w; } catch { return false; } }
+const actionApproval = $("action-approval");
+function approveAction(title,detail,href) {
+  if(actionApproval.open) return "Eine Aktion wartet bereits auf die Entscheidung am Bildschirm.";
+  $("action-title").textContent=title;
+  $("action-detail").textContent=detail;
+  const allow=$("action-allow");
+  allow.href=href;
+  allow.target=href.startsWith("https:") ? "_blank" : "_self";
+  if ($("boot")) closeBoot();
+  actionApproval.showModal();
+  return "Die Aktion ist vorbereitet. Sage kurz, dass am Bildschirm „Einmal erlauben“ oder „Ablehnen“ zur Auswahl steht. Führe sie nicht erneut an.";
+}
+$("action-decline").onclick=()=>actionApproval.close();
+$("action-allow").onclick=()=>setTimeout(()=>actionApproval.close(),0);
+actionApproval.addEventListener("close",()=>{
+  if(!actionApproval.open) $("action-allow").removeAttribute("href");
+});
+
+let retryMicrophone;
+function showMicHelp(error,retry) {
+  retryMicrophone=retry;
+  const detail=$("mic-detail");
+  if(error?.name==="NotFoundError") detail.textContent="Dieses Gerät meldet kein verfügbares Mikrofon. Schließe bei Bedarf eines an oder schreibe weiter.";
+  else if(isIOS) detail.textContent="Tippe auf „Erneut anfragen“. Wenn iOS keinen Dialog mehr zeigt, öffne JARVIS in Safari. Prüfe dort im Seitenmenü unter Website-Einstellungen den Mikrofonzugriff.";
+  else detail.textContent="Tippe auf „Erneut anfragen“. Wenn kein Systemdialog erscheint, prüfe den Mikrofonzugriff über die Website-Einstellungen neben der Adressleiste.";
+  const dialog=$("mic-help");
+  if(!dialog.open) dialog.showModal();
+}
+$("mic-text").onclick=()=>{
+  $("mic-help").close();
+  views.go("hud");
+  $("sayIn").focus();
+};
+$("mic-retry").onclick=()=>{
+  $("mic-help").close();
+  retryMicrophone?.();
+};
+
+function handleLocalCommand(raw) {
+  const spoken=raw.trim().replace(/^(?:hey\s+)?(?:jarvis|j\.a\.r\.v\.i\.s\.)[\s,:]+/i,"");
+  const area=spoken.replace(/[.!?]+$/,"").match(/^(?:(?:öffne|zeige)(?: mir)? (?:den |die )?(kalender|listen|galerie|agenten)|(kalender|listen|galerie|agenten) öffnen)$/i);
+  if(area) {
+    const view=(area[1]||area[2]).toLowerCase();
+    views.go(view==="agenten" ? "agents" : view);
+    return true;
+  }
+  const link=spoken.match(/^öffne (?:bitte )?(?:die (?:web)?seite )?(https:\/\/\S+)$/i);
+  const route=spoken.match(/^(?:starte|öffne) (?:bitte )?(?:die )?route nach (.{2,200})$/i);
+  const phone=spoken.match(/^ruf(?:e)? (?:bitte )?(\+?\d[\d ()-]{2,30}) an[.!]?$/i);
+  const shortcut=spoken.match(/^starte (?:bitte )?(?:den )?kurzbefehl ([^.!?]{1,100})[.!?]?$/i);
+  if(link) clientTools.open_website({url:link[1]});
+  else if(route) clientTools.navigate_to({destination:route[1].replace(/[.!?]$/,"")});
+  else if(phone) clientTools.call_phone({number:phone[1]});
+  else if(shortcut && isApple) clientTools.run_shortcut({name:shortcut[1].replace(/^[„"]|[“"]$/g,"")});
+  else return false;
+  return true;
+}
 const clientTools = {
   open_website: async ({ url }) => {
     let u; try { u = new URL(url); } catch { return "Ungültige URL."; }
-    if (!/^https?:$/.test(u.protocol)) return "Nur http/https-Links erlaubt.";
-    if (tryOpen(u.href)) { log("sys", `GEÖFFNET ${u.hostname}`); return "Seite wurde geöffnet."; }
-    card("Link bereit", u.hostname + u.pathname, { href: u.href, label: "ÖFFNEN ›" });
-    return "Der Browser hat das automatische Öffnen blockiert; der Link liegt als Knopf auf dem HUD.";
+    if (u.protocol!=="https:" || u.username || u.password) return "Nutze einen HTTPS-Link ohne Zugangsdaten.";
+    return approveAction("Website öffnen?",u.hostname+u.pathname,u.href);
   },
   show_on_screen: ({ title, content }) => { card(title || "Info", content || ""); return "Angezeigt."; },
   show_image: ({ url, caption = "" }) => {
@@ -811,24 +889,22 @@ const clientTools = {
     return "Entwurf liegt mit Senden-Knopf auf dem HUD. Marc muss nur noch tippen und ggf. den Kontakt wählen.";
   },
   call_phone: ({ number }) => {
-    const num = (number || "").replace(/[^\d+]/g, "");
-    if (!num) return "Keine gültige Nummer.";
-    card("Anruf", num, { href: `tel:${num}`, label: "ANRUFEN ›" });
-    return "Anruf-Knopf liegt bereit.";
+    const num = typeof number==="string" ? number.replace(/[\s()-]/g,"") : "";
+    if (!/^\+?\d{3,18}$/.test(num)) return "Keine gültige Nummer.";
+    return approveAction("Telefon-App öffnen?",num,`tel:${num}`);
   },
   run_shortcut: ({ name, input }) => {
+    if (!isApple) return "Dieser Link öffnet die Kurzbefehle-App auf einem Apple-Gerät.";
+    if(typeof name!=="string" || !name.trim()) return "Nenne den Namen des Kurzbefehls.";
     const href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}` + (input ? `&input=text&text=${encodeURIComponent(input)}` : "");
-    card(`Kurzbefehl`, `„${name}“${input ? "\nEingabe: " + input : ""}`, { href, label: "AUSFÜHREN ›" });
-    return "Kurzbefehl-Knopf liegt bereit. Falls der Kurzbefehl nicht existiert, muss Marc ihn in der Kurzbefehle-App anlegen.";
+    return approveAction("Kurzbefehl ausführen?",`„${name}“${input ? "\nEingabe: " + input : ""}`,href);
   },
   navigate_to: ({ destination, mode = "driving" }) => {
     const e = encodeURIComponent(destination);
     const href = isApple
       ? `https://maps.apple.com/?daddr=${e}&dirflg=${{ driving: "d", walking: "w", transit: "r" }[mode] || "d"}`
       : `https://www.google.com/maps/dir/?api=1&destination=${e}&travelmode=${mode}`;
-    if (tryOpen(href)) return "Navigation geöffnet.";
-    card("Navigation", destination, { href, label: "ROUTE STARTEN ›" });
-    return "Routen-Knopf liegt bereit.";
+    return approveAction("Route öffnen?",destination,href);
   },
   get_weather: async ({ city }) => { try { return await weather({ city }); } catch { return "Wetterdienst gerade nicht erreichbar."; } },
   memory: ({ action, text = "" }) => {
@@ -879,18 +955,19 @@ async function start({ allowText = false, textOnly = false } = {}) {
   textMode = textOnly;
   setStatus("connecting"); boot = 0;
   // Mikro direkt im Tipp-Moment anfragen (iOS braucht die Nutzergeste)
-  let micOk = true;
+  let micOk = true, micError;
   if (!textOnly && !navigator.mediaDevices?.getUserMedia) micOk = false;
   else if (!textOnly) {
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       s.getTracks().forEach((t) => t.stop());
-    } catch (err) { micOk = false; console.warn(err); }
+    } catch (err) { micOk = false; micError = err; }
   }
   if (!micOk) {
     if (!allowText) {
-      log("sys", "KEIN MIKROFONZUGRIFF. iPhone: Einstellungen › Safari › Mikrofon › Erlauben. Oder unten tippen.");
-      setStatus("idle"); return;
+      setStatus("idle");
+      showMicHelp(micError,()=>start());
+      return;
     }
     textMode = true; log("sys", "KEIN MIKROFON – TEXTMODUS");
   }
@@ -905,7 +982,7 @@ async function start({ allowText = false, textOnly = false } = {}) {
         sessionStart = Date.now(); log("sys", "UPLINK HERGESTELLT"); setStatus("listening");
         if (!textMode) setTimeout(() => { wakeAudio(); if ([...audioCtxs].some((c) => c.state === "suspended")) log("sys", "AUDIO PAUSIERT – einmal irgendwo auf den Bildschirm tippen."); }, 1200);
         const notes = mem.all();
-        const ctx = [`Gerät: ${$("dev").textContent}. Standardort für Wetter: 36433 Bad Salzungen.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
+        const ctx = ["Bei Geräteaktionen wie Website, Route, Telefon oder Kurzbefehl verwende vorhandene Client-Tools. Wenn die Aktion auf eine Entscheidung wartet, verweise kurz auf die Schaltflächen. Bei einer tatsächlich fehlenden Integration erkläre den konkreten nächsten Schritt. Behaupte keine Berechtigung und keine ausgeführte Aktion ohne Ergebnis.", `Gerät: ${$("dev").textContent}. Standardort für Wetter: 36433 Bad Salzungen.`, notes.length ? `Marcs gespeicherte Notizen: ${notes.map((n) => n.t).join(" | ")}` : "Noch keine gespeicherten Notizen."].join(" ");
         setTimeout(() => conv?.sendContextualUpdate(ctx), 300);
       },
       onDisconnect: (d) => { if (d?.reason === "error" || d?.message) log("sys", `GRUND: ${d.message || d.reason}${d.closeReason ? " · " + d.closeReason : ""}`); conv = null; sessionStart = 0; muted = false; $("mute").classList.remove("active"); $("mute").textContent = "MIKRO AUS"; setStatus("idle"); log("sys", "UPLINK GETRENNT"); },
@@ -916,6 +993,7 @@ async function start({ allowText = false, textOnly = false } = {}) {
         const txt = (m.message || "").replace(/\[[a-z _-]{1,24}\]\s*/gi, "").trim();
         if (!txt || /^[.…\s]+$/.test(txt) || txt.startsWith("Systemmeldung")) return;
         log(r === "user" ? "user" : "ai", txt);
+        if(r==="user") handleLocalCommand(txt);
       },
     });
   } catch (e) {
@@ -967,10 +1045,11 @@ $("say-dictate").onclick=()=>{
     growInput();
     feedback.textContent="Diktat eingefügt. Prüfe den Text und sende ihn, wenn er passt.";
   };
-  recognizer.onerror=()=>{
+  recognizer.onerror=event=>{
     if(dictation!==recognizer)return;
-    feedback.textContent="Diktat fehlgeschlagen. Prüfe die Mikrofonfreigabe.";
+    feedback.textContent="Diktat fehlgeschlagen.";
     stopDictation();
+    if(["not-allowed","service-not-allowed"].includes(event.error)) showMicHelp(null,()=>$("say-dictate").click());
   };
   recognizer.onend=()=>{
     if(dictation!==recognizer)return;
@@ -1239,6 +1318,7 @@ log("sys", "J.A.R.V.I.S. ONLINE. WARTE AUF BEFEHL.");
 
 /* ================= Ansichten (Kalender, Listen, Galerie, Agents) ================= */
 async function sendToJarvis(text) {
+  if (handleLocalCommand(text)) { log("user",text); return; }
   if (!conv) await start({ textOnly: true });
   if (!conv) throw new Error("JARVIS konnte nicht verbunden werden.");
   conv.sendUserMessage(text); log("user", text);
@@ -1265,7 +1345,7 @@ const views = initViews(window.JARVIS_API);
 if (document.body.dataset.view === "agents") enterWithoutVoice();
 enableUpdates($("app-update"), {
   release: document.querySelector('meta[name="jarvis-release"]').content,
-  hasWork: () => !!conv || status === "connecting" || views.hasWork(),
+  hasWork: () => !!conv || status === "connecting" || actionApproval.open || views.hasWork(),
 });
 </script>
 </body>
