@@ -4,21 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.11">
+<meta name="jarvis-release" content="mk3.12">
 <meta name="theme-color" content="#171717">
+<meta name="referrer" content="no-referrer">
+<script id="kai-start">
+  // Use KAI's own origin for its passkeys and profile-bound sessions. Never relay URL parameters.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    if (location.hash || params.has("go") || params.has("view")) return;
+    if (!params.has("kai") && !matchMedia("(max-width: 960px), (pointer: coarse)").matches) return;
+    document.documentElement.classList.add("kai-entry");
+    document.title = "KAI · StrategieSchmiede";
+    if (navigator.onLine !== false) location.replace("https://jarvis-team.marc-hossfeld-0505.workers.dev/");
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.11">
-<link rel="icon" href="icon.svg?v=mk3.11" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.11">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="KAI · JARVIS">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.12">
+<link rel="icon" href="icon.svg?v=mk3.12" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.12">
+<script>
+  if (!document.documentElement.classList.contains("kai-entry")) {
+    const fonts = document.createElement("link");
+    fonts.rel = "stylesheet";
+    fonts.href = "https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap";
+    document.head.append(fonts);
+  }
+</script>
 <style>
-  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.11") format("woff2"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.11") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.12") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.12") format("woff2"); font-weight: 400 700; font-display: swap; }
   :root {
     --schmiede-pink: #f65275;
     --schmiede-camel: #cba570;
@@ -319,7 +336,7 @@
   .permission-dialog :is(a,button) { display:inline-grid; place-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--schmiede-camel); border-radius:6px; color:var(--text); background:#231f1c; font:600 14px var(--brand-body); text-decoration:none; cursor:pointer; }
   .permission-dialog .permission-primary { background:var(--schmiede-pink); border-color:var(--schmiede-pink); color:var(--schmiede-carbon); }
 </style>
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.11">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.12">
 <style>
 .side.left{overflow:auto}
 #library,.hud-diagnostics{font:500 14px Montserrat,system-ui,sans-serif}
@@ -339,8 +356,60 @@
 #channel-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media(min-width:961px){body[data-view=hud] #library-open{display:none}}
 @media(max-width:960px){#library-open{min-height:36px}}
+  /* Team entry is independent of the personal HUD and its storage. */
+  html.kai-entry body > :not(#kai-opening) { display:none !important; }
+  #kai-opening { display:none; }
+  .kai-entry #kai-opening { display:grid; height:100%; overflow:auto; place-items:center;
+    padding:24px; background:radial-gradient(ellipse at 85% 0%, #43232d 0, transparent 56%), #141416;
+    text-align:center; font:16px/1.5 var(--brand-body); }
+  #kai-opening section { width:min(340px,100%); }
+  #kai-opening h1 { font:68px/1.15 Anton,system-ui,sans-serif; margin-bottom:16px; }
+  #kai-opening h1 span { color:var(--schmiede-pink); }
+  #kai-opening p { margin:0 auto 24px; color:var(--schmiede-sand); }
+  #kai-opening a, .kai-access { display:flex; align-items:center; justify-content:center;
+    min-height:46px; padding:10px 18px; border-radius:12px; color:#151517; background:var(--schmiede-pink);
+    font:700 15px/1.35 var(--brand-body); text-decoration:none; }
+  #kai-opening a + a { background:transparent; color:var(--schmiede-sand); margin-top:10px; }
+  #auth .kai-access { margin-top:6px; }
+  #boot { overflow-y:auto; justify-content:safe center; }
+  #auth { flex-shrink:0; }
+  #authsub { text-align:center; }
+  #boot #bootskip { position:static; flex-shrink:0; min-height:44px; margin-top:6px; color:var(--schmiede-sand); }
+  #qrmodal { color:var(--text); border:none; max-height:100%; max-width:100%; width:100%; height:100%; }
+  #qrmodal[open] { display:grid; }
+  #qrmodal .panel { min-width:0; max-height:calc(100dvh - 40px); padding:22px; background:#171719; border:1px solid #55474a; border-radius:18px; }
+  #qrmodal .qr-modes { display:flex; gap:6px; margin:4px 0 12px; }
+  #qrmodal button { cursor:pointer; padding:10px; border:1px solid #625a59; color:#eee; border-radius:10px; background:transparent; min-height:44px; }
+  #qrmodal #qrclose { font-size:20px; padding:6px; min-width:44px; border:none; }
+  #qrmodal .qr-modes button { flex:1; font:700 14px/1.25 var(--brand-body); }
+  #qrmodal [aria-pressed=true] { color:#171717; background:var(--schmiede-pink); border-color:var(--schmiede-pink); }
+  #qrmodal .qr img { width:min(205px,100%); height:auto; border:0; }
+  #qrmodal .url { display:block; color:var(--schmiede-sand); line-height:1.55; }
+  #qrmodal p { font:15px/1.45 var(--brand-body); padding-top:14px; }
+  #qrmodal ol { margin-top:12px; }
 </style></head>
 <body>
+<main id="kai-opening">
+  <section>
+    <h1>K<span>A</span>I</h1>
+    <p role="status" id="kai-connect">Dein Teamzugang wird geöffnet …</p>
+    <a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/">KAI öffnen</a>
+    <a href="./?go">Persönliches JARVIS öffnen</a>
+  </section>
+</main>
+<script>
+  if (document.documentElement.classList.contains("kai-entry")) {
+    const status = document.getElementById("kai-connect");
+    const showConnection = () => {
+      status.textContent = navigator.onLine === false
+        ? "Du bist offline. Für das Teamwissen braucht KAI eine Verbindung. Deine persönlichen Chats bleiben auf diesem Gerät."
+        : "Öffne KAI mit deinem Teamprofil.";
+    };
+    if (navigator.onLine === false) showConnection();
+    addEventListener("online", showConnection);
+    addEventListener("offline", showConnection);
+  }
+</script>
 <canvas id="rain"></canvas>
 <div class="vignette"></div>
 <div class="grid"></div>
@@ -350,7 +419,7 @@
 <!-- Boot-Sequenz -->
 <div id="boot">
   <div id="auth">
-    <div class="auth-title">J.A.R.V.I.S. // SICHERHEITSPROTOKOLL</div>
+    <div class="auth-title">J.A.R.V.I.S. // SPRACHSTART</div>
     <div id="fp" aria-label="Finger auflegen und halten">
       <svg viewBox="0 0 200 200" class="ring"><circle cx="100" cy="100" r="92" class="ring-bg"/><circle cx="100" cy="100" r="92" class="ring-fg" id="fpring"/></svg>
       <svg viewBox="0 0 64 64" class="print" fill="none" stroke-linecap="round" stroke-width="2.2">
@@ -364,27 +433,29 @@
       <div class="scanline"></div>
     </div>
     <div id="authmsg">FINGER AUFLEGEN UND HALTEN</div>
-    <div id="authsub">Biometrische Identifikation erforderlich</div>
+    <div id="authsub">Persönliches JARVIS mit Sprache starten</div>
+    <a class="kai-access" href="https://jarvis-team.marc-hossfeld-0505.workers.dev/">KAI im Team öffnen</a>
   </div>
   <div id="bootlog"></div>
-  <button id="bootskip">nur ansehen ›</button>
+  <button id="bootskip" type="button">JARVIS ohne Sprache öffnen</button>
 </div>
 
 <div id="app">
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.11</span></div>
+      <div class="sub">MK III <span id="build">mk3.12</span></div>
     </div>
     <button id="library-open" class="pill btnish" type="button" aria-haspopup="dialog">☰ Chats</button>
     <nav class="nav" aria-label="Bereiche">
-      <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button><a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="Teamprofile"><span aria-hidden="true">▥</span> TEAM</a>
+      <a href="https://jarvis-team.marc-hossfeld-0505.workers.dev/" aria-label="KAI im Team öffnen" title="KAI · Projekte, Teamchats und Wissen"><span aria-hidden="true">▥</span> KAI</a>
+      <button data-v="hud" class="on"><span aria-hidden="true">◉</span> HUD</button><button data-v="kalender"><span aria-hidden="true">▦</span> KALENDER</button><button data-v="listen"><span aria-hidden="true">☑</span> LISTEN</button><button data-v="galerie"><span aria-hidden="true">▣</span> GALERIE</button><button data-v="agents"><span aria-hidden="true">☺</span> AGENTS</button>
     </nav>
     <div class="hdr-r">
       <button class="pill btnish" id="app-update" type="button" hidden>Update laden</button>
       <span class="mini-clock" id="mclock">--:--</span>
       <span class="pill opt" id="net"><span class="dot on"></span>NETZ</span>
-      <span class="pill btnish" id="qrbtn" title="Auf dem Handy öffnen">⧉ HANDY</span>
+      <button type="button" class="pill btnish" id="qrbtn" title="Auf dem Handy öffnen" aria-haspopup="dialog">⧉ HANDY</button>
       <span class="pill"><span class="dot" id="linkdot"></span><span id="linktxt">STANDBY</span></span>
     </div>
   </header>
@@ -478,22 +549,23 @@
 </div>
 
 <!-- Handy-Modal -->
-<div class="modal" id="qrmodal">
+<dialog class="modal" id="qrmodal" aria-labelledby="qr-title">
   <div class="panel">
-    <h3><span>GERÄTE-KOPPLUNG</span><button class="x" id="qrclose" style="background:none;border:0;color:var(--dim);cursor:pointer">✕</button></h3>
-    <h2>AUF DEM HANDY</h2>
-    <div class="qr"><img id="qrimg" alt="QR-Code"></div>
-    <div class="url" id="qrurl"></div>
-    <ol style="margin-top:14px">
-      <li>QR-Code mit der <b>iPhone-Kamera</b> scannen → in <b>Safari</b> öffnen.</li>
-      <li><b>Teilen</b>-Symbol (□↑) → <b>„Zum Home-Bildschirm“</b> → Hinzufügen.</li>
-      <li>JARVIS-Icon antippen → startet im Vollbild wie eine App. Mikro einmal erlauben.</li>
-      <li>Profi-Tipp: In der <b>Kurzbefehle</b>-App einen Kurzbefehl „Jarvis“ mit Aktion <b>„URL öffnen“</b> (diese Adresse) anlegen → dann reicht <b>„Hey Siri, Jarvis“</b> oder die <b>Action-Taste</b>.</li>
-      <li>Android: In Chrome öffnen → ⋮ → <b>„App installieren“</b>.</li>
-      <li>Mac: In Safari <b>Ablage → Zum Dock hinzufügen</b>, in Chrome ⋮ → <b>„Streamen, speichern und teilen“ → „Seite als App installieren“</b>.</li>
+    <h3><span id="qr-title">Auf dem Handy öffnen</span><button type="button" aria-label="Schließen" id="qrclose">✕</button></h3>
+    <div class="qr-modes" role="group" aria-label="Arbeitsbereich">
+      <button id="qrteam" type="button" aria-pressed="true">KAI · Team</button>
+      <button id="qrpersonal" type="button" aria-pressed="false">JARVIS · Privat</button>
+    </div>
+    <div class="qr"><img id="qrimg" alt=""></div>
+    <a id="qrurl" class="url"></a>
+    <p role="status" id="qr-help"></p>
+    <ol id="qr-install">
+      <li>Scanne den QR-Code mit der Kamera deines Handys.</li>
+      <li>Am iPhone öffnest du in Safari das Teilen-Menü und wählst „Zum Home-Bildschirm“.</li>
+      <li>Unter Android wählst du im Chrome-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>
     </ol>
   </div>
-</div>
+</dialog>
 
 <dialog id="action-approval" class="permission-dialog" aria-labelledby="action-title">
   <h2 id="action-title"></h2>
@@ -513,12 +585,16 @@
 </dialog>
 
 <script type="module">
-import { initChatLibrary } from "./chat-library.js?v=mk3.11";
-import { initViews } from "./views.js?v=mk3.11";
-import { enableUpdates } from "./updates.js?v=mk3.11";
+import { initChatLibrary } from "./chat-library.js?v=mk3.12";
+import { initViews } from "./views.js?v=mk3.12";
+import { enableUpdates } from "./updates.js?v=mk3.12";
 
+if (!document.documentElement.classList.contains("kai-entry")) initPersonalHUD();
+
+function initPersonalHUD() {
 const AGENT_ID = "agent_0701m8txwj3pe2nbraee2r1bkwer";
-const APP_URL = "https://kureidigitalpartners.github.io/jarvis/";
+const KAI_URL = "https://jarvis-team.marc-hossfeld-0505.workers.dev/";
+const HUD_URL = "https://kureidigitalpartners.github.io/jarvis/?go";
 const $ = (id) => document.getElementById(id);
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isApple = isIOS || /Mac/.test(navigator.platform);
@@ -602,7 +678,7 @@ function drawRain(now) {
 
 /* ================= Boot-Sequenz ================= */
 const BOOT = [
-  ["J.A.R.V.I.S. BIOS v4.20 (C) MARC SYSTEMS", ""],
+  ["J.A.R.V.I.S. BIOS v4.20", ""],
   ["CPU: NEURAL CORE x" + (navigator.hardwareConcurrency || 8) + " @ 4.2 GHz", ""],
   ["@MEM", ""],
   ["> BIOS MK III ......................... ", "OK"],
@@ -611,8 +687,7 @@ const BOOT = [
   ["> AUDIO-SUBSYSTEM ................... ", "OK"],
   ["> HUD-RENDERER v2.0 ................. ", "OK"],
   ["> GEDÄCHTNISBANK ..................... ", "OK"],
-  ["> VERSCHLÜSSELUNG AES-256 ........... ", "AKTIV"],
-  ["> IDENTIFIZIERE BENUTZER ............ ", "MARC"],
+  ["> PERSÖNLICHES HUD .................. ", "BEREIT"],
   ["", ""],
   ["  ALLE SYSTEME BETRIEBSBEREIT.", ""],
 ];
@@ -658,21 +733,21 @@ function holdBegin(e) {
   wakeAudio(); powerUp();                       // Audio im Moment der Berührung freischalten (iOS)
   navigator.mediaDevices?.getUserMedia?.({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
   holdStart = performance.now(); fp.classList.add("hold");
-  $("authmsg").textContent = "SCANNE …"; $("authsub").textContent = "Finger nicht loslassen";
+  $("authmsg").textContent = "HALTEN …"; $("authsub").textContent = "Finger nicht loslassen";
   holdRaf = requestAnimationFrame(holdTick);
 }
 function holdEnd() {
   if (authed || !holdStart) return;
   cancelAnimationFrame(holdRaf); holdStart = 0; fp.classList.remove("hold");
   ring.style.strokeDashoffset = String(RING_LEN);
-  $("authmsg").textContent = "SCAN ABGEBROCHEN"; $("authsub").textContent = "Finger auflegen und halten";
+  $("authmsg").textContent = "START ABGEBROCHEN"; $("authsub").textContent = "Finger auflegen und halten";
   setTimeout(() => { if (!authed) $("authmsg").textContent = "FINGER AUFLEGEN UND HALTEN"; }, 1200);
 }
 async function authOk() {
   authed = true; fp.classList.remove("hold"); fp.classList.add("ok");
   if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
   beep([0, 0.12]);
-  $("authmsg").textContent = "IDENTITÄT BESTÄTIGT"; $("authsub").textContent = "Willkommen zurück, Marc.";
+  $("authmsg").textContent = "SPRACHSTART"; $("authsub").textContent = "Willkommen zurück.";
   await sleep(900);
   $("auth").classList.add("gone");
   await runBoot();
@@ -686,8 +761,8 @@ fp.addEventListener("contextmenu", (e) => e.preventDefault());
 function enterWithoutVoice() { authed = true; closeBoot(); document.body.classList.add("ready"); bootDone = true; }
 $("bootskip").onclick = enterWithoutVoice;
 // Am Rechner: Leertaste gedrückt halten = Finger auflegen
-addEventListener("keydown", (e) => { if (e.code === "Space" && $("boot") && !authed && !e.repeat) { e.preventDefault(); holdBegin(); } });
-addEventListener("keyup", (e) => { if (e.code === "Space" && $("boot") && !authed) holdEnd(); });
+addEventListener("keydown", (e) => { if (e.code === "Space" && $("boot") && !authed && !e.repeat && !e.target.closest?.("a, button, input, textarea, select")) { e.preventDefault(); holdBegin(); } });
+addEventListener("keyup", (e) => { if (e.code === "Space" && $("boot") && !authed && holdStart) holdEnd(); });
 
 /* ================= Uhr & Diagnose ================= */
 const DAYS = ["SONNTAG", "MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG"];
@@ -744,7 +819,7 @@ function renderMessage(role, text, animate) {
   el.className = `msg ${role}`;
   if (role === "sys") { el.textContent = "// " + text; }
   else {
-    el.innerHTML = `<span class="who">${role === "ai" ? "JARVIS>" : "MARC>"}</span><span class="txt"></span>`;
+    el.innerHTML = `<span class="who">${role === "ai" ? "JARVIS>" : "DU>"}</span><span class="txt"></span>`;
     typeOut(el.querySelector(".txt"), text, animate && role === "ai");
     $("count").textContent = `${++msgCount} MSG`;
   }
@@ -1195,9 +1270,7 @@ addEventListener("keydown", (e) => {
       !e.target.closest?.("input, textarea, select, button, a, [contenteditable]")) {
     e.preventDefault(); if ($("boot")) closeBoot(); conv ? stop() : start();
   }
-  if (e.key === "Escape") $("qrmodal").classList.remove("open");
 });
-
 
 /* Bild-Vollansicht */
 function openLightbox(src, cap = "") {
@@ -1209,16 +1282,22 @@ $("lightbox").onclick = (e) => { if (e.target.id === "lightbox") $("lightbox").c
 addEventListener("keydown", (e) => { if (e.key === "Escape") $("lightbox").classList.remove("open"); });
 
 /* ================= QR / Handy ================= */
-$("qrbtn").onclick = async () => {
-  $("qrurl").textContent = APP_URL;
-  $("qrmodal").classList.add("open");
-  if (!$("qrimg").src) {
-    try { const QR = (await import("https://esm.sh/qrcode@1.5.4")).default; $("qrimg").src = await QR.toDataURL(APP_URL, { margin: 1, width: 400, color: { dark: "#000", light: "#fff" } }); }
-    catch { $("qrimg").alt = "QR konnte nicht geladen werden"; }
-  }
-};
-$("qrclose").onclick = () => $("qrmodal").classList.remove("open");
-$("qrmodal").onclick = (e) => { if (e.target.id === "qrmodal") $("qrmodal").classList.remove("open"); };
+function selectQR(team) {
+  $("qrteam").setAttribute("aria-pressed", String(team));
+  $("qrpersonal").setAttribute("aria-pressed", String(!team));
+  $("qrurl").textContent = $("qrurl").href = team ? KAI_URL : HUD_URL;
+  $("qrimg").alt = team ? "QR-Code für KAI im Team" : "QR-Code für das persönliche JARVIS";
+  $("qrimg").src = team ? "qr-kai.svg?v=mk3.12" : "qr-hud.svg?v=mk3.12";
+  $("qr-install").hidden = !team;
+  $("qr-help").textContent = team
+    ? "Wähle dein Profil und melde dich mit deinem Passkey an. Beim ersten Mal brauchst du die persönliche Einladung eines Team-Admins."
+    : "Scanne den Code und speichere den Link als Lesezeichen für JARVIS. Chats und Gerätekopplung bleiben auf dem jeweiligen Gerät.";
+}
+$("qrbtn").onclick = () => { selectQR(true); $("qrmodal").showModal(); };
+$("qrteam").onclick = () => selectQR(true);
+$("qrpersonal").onclick = () => selectQR(false);
+$("qrclose").onclick = () => $("qrmodal").close();
+$("qrmodal").onclick = e => { if (e.target === $("qrmodal")) $("qrmodal").close(); };
 
 /* ================= Reaktor + Oszilloskop ================= */
 const cv = $("reactor"), ctx = cv.getContext("2d");
@@ -1405,6 +1484,7 @@ enableUpdates($("app-update"), {
   release: document.querySelector('meta[name="jarvis-release"]').content,
   hasWork: () => !!conv || status === "connecting" || actionApproval.open || views.hasWork(),
 });
+}
 </script>
 </body>
 </html>
