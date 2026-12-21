@@ -1,0 +1,21 @@
+.kb-open,.kb-dialog button{cursor:pointer;background:#9c2151;color:white;border:1px solid #9c2151;border-radius:12px;padding:10px 15px;font:600 14px/1.35 system-ui;min-height:44px;max-width:100%;margin:5px 0;white-space:normal}
+.kb-open:hover,.kb-dialog button:hover{background:#741439;color:white}
+dialog.kb-dialog{background:#fffaf7;color:#251f2d;width:min(620px,95vw);max-width:95vw;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;inset:0;position:fixed;box-sizing:border-box;padding:clamp(14px,4vw,27px);border:0;border-radius:21px;box-shadow:0 18px 60px #130a2440;margin:auto;font:400 16px/1.5 system-ui;text-align:left;overflow-wrap:anywhere;letter-spacing:normal;color-scheme:light}
+.kb-dialog::backdrop{background:#0b0c1db8}
+.kb-dialog [hidden],dialog.kb-dialog:not([open]){display:none!important}
+.kb-dialog *{box-sizing:border-box}
+.kb-dialog p,.kb-dialog h2,.kb-dialog small,.kb-dialog summary,.kb-dialog span{color:inherit;letter-spacing:normal;font-family:inherit;text-transform:none;text-align:left;margin:6px 0}
+.kb-dialog h2{font-size:clamp(21px,5vw,27px);font-weight:720}
+.kb-dialog .kb-flex{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.kb-dialog .kb-light{color:#852148;background:white;border-color:#e4bed0}
+.kb-dialog .kb-status,.kb-dialog small,.kb-dialog summary span{display:block;color:#554b5a;font:400 14px/1.5 system-ui}
+.kb-dialog .kb-status{background:#f5e6ed;padding:10px;border-radius:8px}
+.kb-dialog input,.kb-dialog textarea,.kb-dialog select{display:block;width:100%;margin:8px 0;border-radius:9px;padding:11px 9px;border:1px solid #8a8189;font:400 16px/1.35 system-ui;color:#281928;background:white;min-height:44px}
+.kb-dialog details{padding:9px 0;border-top:1px solid #dccfd5}
+.kb-dialog details summary{cursor:pointer;font-size:16px;font-weight:650;line-height:1.5}
+.kb-dialog .kb-body{white-space:pre-wrap;line-height:1.6;margin:1em 0;user-select:text}
+.kb-dialog .kb-code{display:block;font:700 clamp(17px,5vw,25px)/2 ui-monospace,monospace;text-align:center}
+.kb-dialog :focus-visible,.kb-open:focus-visible{outline:3px solid #3463bb;outline-offset:2px}
+
+#work .kb-open,#home .kb-open{margin:4px 0 10px}
+body #library-open{flex-shrink:1}.kb-open:has(+ #library-open){font-size:12px;padding:5px 8px;min-height:36px;margin:0 3px;white-space:nowrap} @media(max-width:680px){.kb-open:has(+ #library-open){position:fixed;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:25;max-width:145px}body:not([data-view=hud]) .kb-open:has(+ #library-open){display:none}}

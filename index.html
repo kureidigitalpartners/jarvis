@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S. MK III</title>
-<meta name="jarvis-release" content="mk3.12">
+<meta name="jarvis-release" content="mk3.13">
 <meta name="theme-color" content="#171717">
 <meta name="referrer" content="no-referrer">
 <script id="kai-start">
@@ -22,9 +22,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KAI · JARVIS">
-<link rel="manifest" href="manifest.webmanifest?v=mk3.12">
-<link rel="icon" href="icon.svg?v=mk3.12" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=mk3.12">
+<link rel="manifest" href="manifest.webmanifest?v=mk3.13">
+<link rel="icon" href="icon.svg?v=mk3.13" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=mk3.13">
 <script>
   if (!document.documentElement.classList.contains("kai-entry")) {
     const fonts = document.createElement("link");
@@ -34,8 +34,8 @@
   }
 </script>
 <style>
-  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.12") format("woff2"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.12") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Anton; src: url("fonts/anton.woff2?v=mk3.13") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Montserrat; src: url("fonts/montserrat.woff2?v=mk3.13") format("woff2"); font-weight: 400 700; font-display: swap; }
   :root {
     --schmiede-pink: #f65275;
     --schmiede-camel: #cba570;
@@ -336,7 +336,8 @@
   .permission-dialog :is(a,button) { display:inline-grid; place-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--schmiede-camel); border-radius:6px; color:var(--text); background:#231f1c; font:600 14px var(--brand-body); text-decoration:none; cursor:pointer; }
   .permission-dialog .permission-primary { background:var(--schmiede-pink); border-color:var(--schmiede-pink); color:var(--schmiede-carbon); }
 </style>
-<link rel="stylesheet" href="agents-mk3.css?v=mk3.12">
+<link rel="stylesheet" href="team.css?v=mk3.13">
+<link rel="stylesheet" href="agents-mk3.css?v=mk3.13">
 <style>
 .side.left{overflow:auto}
 #library,.hud-diagnostics{font:500 14px Montserrat,system-ui,sans-serif}
@@ -444,7 +445,7 @@
   <header>
     <div>
       <div class="logo" data-t="J.A.R.V.I.S.">J.A.R.V.I.S.</div>
-      <div class="sub">MK III <span id="build">mk3.12</span></div>
+      <div class="sub">MK III <span id="build">mk3.13</span></div>
     </div>
     <button id="library-open" class="pill btnish" type="button" aria-haspopup="dialog">☰ Chats</button>
     <nav class="nav" aria-label="Bereiche">
@@ -585,9 +586,10 @@
 </dialog>
 
 <script type="module">
-import { initChatLibrary } from "./chat-library.js?v=mk3.12";
-import { initViews } from "./views.js?v=mk3.12";
-import { enableUpdates } from "./updates.js?v=mk3.12";
+import { mountTeam } from "./team-client.js?v=mk3.13";
+import { initChatLibrary } from "./chat-library.js?v=mk3.13";
+import { initViews } from "./views.js?v=mk3.13";
+import { enableUpdates } from "./updates.js?v=mk3.13";
 
 if (!document.documentElement.classList.contains("kai-entry")) initPersonalHUD();
 
@@ -1287,7 +1289,7 @@ function selectQR(team) {
   $("qrpersonal").setAttribute("aria-pressed", String(!team));
   $("qrurl").textContent = $("qrurl").href = team ? KAI_URL : HUD_URL;
   $("qrimg").alt = team ? "QR-Code für KAI im Team" : "QR-Code für das persönliche JARVIS";
-  $("qrimg").src = team ? "qr-kai.svg?v=mk3.12" : "qr-hud.svg?v=mk3.12";
+  $("qrimg").src = team ? "qr-kai.svg?v=mk3.13" : "qr-hud.svg?v=mk3.13";
   $("qr-install").hidden = !team;
   $("qr-help").textContent = team
     ? "Wähle dein Profil und melde dich mit deinem Passkey an. Beim ersten Mal brauchst du die persönliche Einladung eines Team-Admins."
@@ -1443,6 +1445,7 @@ log("sys", "J.A.R.V.I.S. ONLINE. WARTE AUF BEFEHL.");
 
 /* ================= Ansichten (Kalender, Listen, Galerie, Agents) ================= */
 async function sendToJarvis(text) {
+  if(team?.command(text))return;
   if (handleLocalCommand(text)) { log("user",text); return; }
   if (!conv) await start({ textOnly: true });
   if (!conv) throw new Error("JARVIS konnte nicht verbunden werden.");
@@ -1479,6 +1482,15 @@ library = initChatLibrary({
   contextChanged(messages) { stopDictation(); $("cards").replaceChildren(); $("say-feedback").textContent=""; showChat(messages); }
 });
 const views = initViews(window.JARVIS_API);
+// No persistence or cloud chat history. The read-only grant ends with this page.
+let inPage="";
+const team=mountTeam({role:"hud",anchors:["mk-open-memory","library-open"],
+  vault:{read:async()=>inPage,save:async value=>{inPage=value;}},
+  async transport(credential,query){
+    const r=await fetch(KAI_URL+"api/team-device",{method:"POST",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",headers:{Authorization:"Bearer "+credential,"Content-Type":"application/json"},body:JSON.stringify(query)});
+    return {status:r.status,data:await r.json()};
+  }
+});
 if (document.body.dataset.view === "agents") enterWithoutVoice();
 enableUpdates($("app-update"), {
   release: document.querySelector('meta[name="jarvis-release"]').content,
