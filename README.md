@@ -6,6 +6,10 @@ Persönlicher Sprachassistent im Nerd-HUD-Look (Matrix-Regen, Boot-Sequenz, Arc-
 - **Handy** · „⧉ HANDY“ öffnen und den QR-Code für KAI oder für das persönliche JARVIS auswählen.
 - **Farbmodi:** ARC, MARK, MATRIX, NACHT, XP – auch per Sprache („Matrix-Modus“).
 
+## Geräte steuern
+
+Unter „Handy“ führt „Geräte steuern“ direkt zum geschützten KAI-Portal. Dort stehen die lokalen Aktionen am iPhone und die Übergabe an einen eigenen KAI Mac ab 1.13.0 bereit. Der Link enthält weder Befehl noch Gerätekennung. Ein JARVIS-Zugang zu Teamwissen allein genügt für die Steuerung nicht.
+
 ## KAI auf dem Handy
 
 Der bisherige Link öffnet auf Touchgeräten und bis 960 Pixel Breite direkt [KAI](https://jarvis-team.marc-hossfeld-0505.workers.dev/). Anmeldung, Teamprojekte, freigegebenes Wissen und Passkeys bleiben beim bestehenden Teamdienst. Für die erste Anmeldung stellt ein Team-Admin eine individuelle Einladung aus. Zum Installieren des Teamzugangs die KAI-Seite zum Startbildschirm hinzufügen.
@@ -33,7 +37,7 @@ Der bisherige Link öffnet auf Touchgeräten und bis 960 Pixel Breite direkt [KA
 
 ## Oberflächen-Release
 
-Bei Änderungen an HTML, Skripten, Styles oder Bildern die Kennung `mk3.13` für das Release in `index.html`, den lokalen Modul- und Asset-URLs sowie `sw.js` gemeinsam erhöhen. GitHub Pages veröffentlicht den Stand von `main`.
+Bei Änderungen an HTML, Skripten, Styles oder Bildern die Kennung `mk3.14` für das Release in `index.html`, den lokalen Modul- und Asset-URLs sowie `sw.js` gemeinsam erhöhen. GitHub Pages veröffentlicht den Stand von `main`.
 
 Der Service Worker bleibt unter `sw.js` erreichbar und aktiviert ein Update erst mit vollständiger Offline-Oberfläche. Bereits geöffnete Seiten zeigen „Update laden“, sobald ein neuer Worker aktiv ist. Browserdaten und die Geräte-ID bleiben beim Update erhalten.
 

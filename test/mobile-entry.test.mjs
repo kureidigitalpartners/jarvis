@@ -83,3 +83,8 @@ test("Worker, manifest, shell and module URLs match, all precache assets exist",
   }
   assert.deepEqual(JSON.parse(read("manifest.webmanifest")).shortcuts.map(x => x.url), ["./?kai","./?go"]);
 });
+
+test("Device entry keeps personal HUD commands out of the team portal",()=>{
+  assert.ok(html.includes('href="'+team+'?geraete=1" target="_blank" rel="noopener noreferrer"'));
+  assert.ok(!html.includes("/api/control-device"));
+});
